@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Prozess in Yartar</title>
+<meta name="claude:search" content="Ein deutschsprachiges Spielbuch-Abenteuer für Dungeons &amp; Dragons 5e (2024), das offline läuft: ein Gerichtsprozess in einer Flussstadt, Intrigen, Söldner und ein Archiv in Flammen. Man wählt pro Szene eine Möglichkeit, die App würfelt Proben und Kämpfe mit echten Zufallszahlen, verwaltet den Charakterbogen und exportiert ein Spielprotokoll.">
+<meta name="theme-color" content="#1a1720">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prozess">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#1a1720);--panel:light-dark(#ffffff,#25212d);--ink:light-dark(#221c14,#ece6da);--mute:light-dark(#5e5547,#b3a99a);--acc:light-dark(#8a5a00,#e0b860);--acc2:light-dark(#f1e5c8,#3a3122);--line:light-dark(#d8cdb6,#3d3646);--ok:light-dark(#0d7a3a,#7ee2a1);--no:light-dark(#b3261e,#ff8a80);--moon:light-dark(#4a4336,#f1ead8);--moonbg:light-dark(#ddd4c2,#332d3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;gap:12px;align-items:center}
+header h1{margin:0;font-size:19px;line-height:1.1;font-weight:700;letter-spacing:.01em;flex:1}
+header h1 small{display:block;font:13px system-ui,sans-serif;color:var(--mute);font-weight:400}
+#hud{display:flex;gap:8px;align-items:center;font:13px/1.3 system-ui,sans-serif;text-align:right}
+#hud b{display:block;font-size:13px}#hud span{color:var(--mute)}
+.moon{width:34px;height:34px;flex:none}
+main,section{max-width:720px;margin:0 auto;padding:16px}
+h2{font-size:30px;line-height:1.1;margin:8px 0 14px}
+h3{font:600 15px system-ui,sans-serif;margin:22px 0 8px;color:var(--mute)}
+h4{font:700 14px system-ui,sans-serif;margin:10px 0 4px;color:var(--acc)}
+p{margin:0 0 14px}
+blockquote{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--acc);background:var(--acc2);font-style:italic}
+.sub{color:var(--mute);font:14px/1.5 system-ui,sans-serif}
+.opts{display:grid;gap:10px;margin:20px 0}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+button{font:16px/1.35 system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+button small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+button.alt{background:transparent}
+button.sp{border-color:var(--acc);background:var(--acc2)}
+button.danger{color:var(--no)}
+button.mini{min-height:40px;padding:6px 10px;font-size:14px;border-radius:9px;display:inline-flex}
+.roll,.combat .clog,.de{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:15px/1.55 system-ui,sans-serif;margin:16px 0}
+.roll{border-left:4px solid var(--acc)}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+.de textarea,#notes,#xout,#impT{width:100%;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.de small{color:var(--mute);margin-left:10px}
+.de button{display:inline-flex}
+.hint{font:14px system-ui,sans-serif;color:var(--mute);margin:0}
+.tog{display:flex;gap:10px;align-items:center;font:15px system-ui,sans-serif;min-height:44px}
+.tog input,.foe input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.foes{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:16px}
+.foe{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font:14px/1.35 system-ui,sans-serif;cursor:pointer}
+.foe:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.foe.dead{opacity:.45}
+.bar{display:inline-block;width:110px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%;background:var(--no)}
+.party{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font:13px system-ui,sans-serif}.party span{background:var(--acc2);border-radius:20px;padding:4px 10px}.party .dead{text-decoration:line-through;opacity:.6}
+.cstat{font:600 14px system-ui,sans-serif;color:var(--acc)}
+.clog{max-height:46vh;overflow:auto}
+.allies{color:var(--mute);font-size:13.5px;margin:6px 0;padding-left:10px;border-left:2px solid var(--line)}
+.timer{margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}
+.res{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:14px system-ui,sans-serif}.res span{flex:1}.res b{min-width:28px;text-align:center;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+ul{padding-left:20px;font:15px/1.55 system-ui,sans-serif}
+.log{font:13px/1.5 system-ui,sans-serif;padding-left:22px}.log small{color:var(--mute)}.log .szene{font-weight:700}.log .wahl{color:var(--acc)}
+details.state{margin:16px 0;font:13px system-ui,sans-serif}details pre{white-space:pre-wrap;background:var(--panel);padding:10px;border-radius:10px;border:1px solid var(--line)}
+#dform{display:flex;gap:8px;margin:14px 0}#dform input{flex:1;font:16px system-ui;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{justify-content:center;text-align:center;border:0;background:transparent;font-size:14px;min-height:48px;border-radius:10px;align-items:center}
+nav button.on{background:var(--acc2);color:var(--acc);font-weight:700}
+#modal{position:fixed;inset:0;z-index:9;background:#0008;display:grid;place-items:center;padding:16px}#modal[hidden]{display:none}
+#modal .box{background:var(--panel);border-radius:14px;padding:18px;max-width:460px;width:100%;font:15px system-ui,sans-serif}
+.tower{width:44px;height:44px;flex:none;color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.tower .hand{transform-origin:22px 15px;animation:back 12s linear infinite}@keyframes back{to{transform:rotate(-360deg)}}}
+</style>
+</head>
+<body>
+<header>
+<svg class="tower" viewBox="0 0 44 44" aria-hidden="true"><path d="M14 42V12l8-8 8 8v30z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="15" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hand" d="M22 15V11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 42c4-3 8-3 12 0s8 3 12 0 8-3 12 0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19 42v-8h6v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+<h1>Der Prozess<small>Yartar · Spielbuch für Xaelith</small></h1>
+<div id="hud"></div>
+</header>
+<main id="main"><p>Lade das Spielbuch …</p></main>
+<section id="sheet" hidden></section>
+<section id="dice" hidden></section>
+<section id="export" hidden></section>
+<nav><button class="on" data-tab="main">Geschichte</button><button data-tab="sheet">Bogen</button><button data-tab="dice">Würfel</button><button data-tab="export">Protokoll</button></nav>
+<div id="modal" hidden></div>
+<script>
+const STORY = {};
+const add = o => Object.assign(STORY, o);
+const inc = (s, k, v = 1) => { s.n[k] = (s.n[k] || 0) + v; };
+const on = (s, ...k) => k.forEach(x => s.f[x] = 1);
+/* Lange Rast + Morgengrauen (Zauberstab lädt 1W3 nach) */
+const rest = s => { Object.assign(s, { hp: s.hpMax, tmp: 0, focus: s.focusMax, hd: 5, um: 1, ff: 1, dk: 1, uhr: 1 }); s.wand = Math.min(3, s.wand + YB.rnd(3)); };
+/* Beweise gegen Maraven */
+const PROOF = ['ashill_zeugin', 'vesna_zeugin', 'orsolan_spricht', 'b_siegel', 'b_entschluesselt', 'buch_gerettet', 'maraven_altert'];
+const proofs = s => PROOF.filter(k => s.f[k] && !(k === 'orsolan_spricht' && s.f.orsolan_tot) && !(k === 'ashill_zeugin' && s.f.ashill_tot)).length + (s.f.glas_falle ? 3 : 0);
+const proofList = s => {
+  const t = { ashill_zeugin: 'Lady Ashill sagt als Kronzeugin aus', vesna_zeugin: 'Vesna sagt aus, was sie ins Messingbuch geschrieben hat', orsolan_spricht: 'Orsolan nennt Isoldes Namen', b_siegel: 'Brief mit dem Ankersiegel an die Zhentarim', b_entschluesselt: 'Entschlüsselte Zeile im Messingbuch: „Die Witwe vom Silberkai – 25 Jahre“', buch_gerettet: 'Das Original des Messingbuchs ist gerettet', maraven_altert: 'Ihr habt mit eigenen Augen gesehen, was die gestohlene Zeit aus Maraven macht', glas_falle: 'Maraven wurde mit dem Stundenglas in der Hand gefasst' };
+  return Object.keys(t).filter(k => s.f[k]).map(k => '• ' + t[k]).join('\n') || '• (noch nichts Handfestes)';
+};
+/* Gegner */
+const MERC = i => ({ n: 'Söldner ' + i, hp: 26, ac: 13, dex: 1, con: 2, tx: .3, at: [{ n: 'Kurzschwert', b: 4, d: '1d6+2', t: 'Stich', x: 2 }] });
+const XBOW = i => ({ n: 'Armbrustschütze ' + i, xb: 1, hp: 16, ac: 13, dex: 2, con: 1, tx: .3, flee: .3, at: [{ n: 'Leichte Armbrust', b: 4, d: '1d8+2', t: 'Stich' }] });
+const ZMAGE = (n, hp) => ({ n, hp: hp || 33, ac: 12, dex: 2, con: 1, tx: .4, at: [{ n: 'Feuerpfeil', b: 5, d: '2d10', t: 'Feuer', magic: 1 }, { n: 'Brennende Hände', save: 'GES', dc: 13, d: '3d6', t: 'Feuer', half: 1, recharge: 5 }] });
+
+/* ================= PROLOG ================= */
+add({
+  prolog: {
+    t: 'Was bisher geschah', time: 'Tag 20, Abend · Yartar', day: 20,
+    text: `Willkommen in **Der Prozess in Yartar**, einem Spielbuch-Abenteuer. Du spielst Xaelith Vel'Korran, Drow-Mönch der fünften Stufe, mit deinen Gefährten Maelis, Brannoc und Bolzen, Corvin, Saria, Nibbet und dem Wolf Asche.
+
+**So funktioniert es:** Am Ende jeder Szene wählst du eine Möglichkeit. Proben und Kämpfe würfelt die App mit echten Zufallszahlen. Misslingt eine Probe, kannst du deine **Heroische Inspiration** oder die **Taschenuhr der verlorenen Minute** (einmal pro langer Rast, auch für einen Gefährten) einsetzen. Unter „Bogen“ verwaltest du TP, Fokus und Tränke, unter „Protokoll“ exportierst du alles für Claude. Der Spielstand wird automatisch gespeichert.
+
+**Bisher:** In der Neumondnacht hast du mit deinen Gefährten die Gezeitenuhr angehalten. Ysmar Orsolan, der Uhrmacher, sitzt als zittriger alter Mann in einer Zelle unter der Wasserbaron-Halle. Corvin hat ihn verschont: „Du gehst vor Gericht.“ Die gestohlene Zeit ist ins Kaiviertel zurückgeflogen, das Graufieber ist geheilt. Vesna Krail und Hafenmeister Gellan Tarr sind verhaftet.
+
+Die Wasserbaronin Nestra Ruthiol hat den großen Prozess angesetzt: **in zehn Tagen**, am Tag 30. Angeklagt sind Lady Merivel Ashill, Breville und Coldrake aus dem Blacksoil-Tal, dazu Orsolan, Tarr und Vesna. Ashill, Breville und Coldrake sitzen noch in Blacksoil. Du hast Lady Ashill versprochen, sie bis zum Prozess zu schützen.
+
+Und es gibt etwas, das du nicht weißt, aber Maelis weiß: Corvin hat **ein Stundenglas** behalten. Eines voller gestohlener Zeit.
+
+Der Mond ist ein dünner Faden über dem Fluss. Er wird wachsen, Nacht für Nacht, bis zum Tag des Prozesses.`,
+    opts: [{ l: 'Der Abend im Gekenterten Aal', to: 'a1' }]
+  },
+
+  /* ================= TAG 20 ABEND ================= */
+  a1: {
+    t: 'Ein Bote der Baronin', time: 'Tag 20, ~20:00 · Gekenterter Aal', day: 20,
+    text: `Ihr habt geschlafen, bis die Sonne hoch stand, und gegessen, bis Brannoc stöhnte. Jetzt sitzt ihr am Kamin im Gekenterten Aal. Mutter Ossa stellt ungefragt einen zweiten Krug Bier auf den Tisch. Draußen hört man Musik aus dem Kaiviertel. Zum ersten Mal seit Jahren feiern die Leute dort.
+
+Die Tür geht auf. Feldwebel Oskar Brühl stapft herein, den Helm unter dem Arm, Regen auf den Schultern. Er sieht sich um, findet dich und kommt direkt an euren Tisch.
+
+„Drow“, sagt er. Dann räuspert er sich. „Xaelith. Die Baronin schickt mich. Morgen früh reiten vier meiner Leute nach Blacksoil, um die Gefangenen zu holen. Lady Ashill, diese Breville und den Steuereintreiber.“ Er dreht den Helm in den Händen. „Die Baronin sagt, Ihr habt der Lady Schutz versprochen. Sie fragt, ob Ihr mitreitet.“
+
+Er senkt die Stimme. „Und ich sag Euch was, das nicht von der Baronin kommt. Seit gestern stellen Fremde Fragen am Hafen. Wann der Prozess ist. Wo die Gefangenen sitzen. Leute mit Schwertern, die nicht nach Yartar gehören.“`,
+    de: 'Was antwortet Xaelith dem Feldwebel? (ein oder zwei Sätze)',
+    opts: [
+      { l: '„Ich reite mit. Ich habe es ihr versprochen.“ – Alle kommen mit', set: s => on(s, 'alle_reiten'), to: 'a2' },
+      { l: 'Mitreiten, aber Nibbet bleibt in Yartar und hört sich am Hafen um', set: s => on(s, 'nibbet_stadt'), to: 'a1_nibbet' },
+      { l: 'Brühl fragen, was das für Fremde sind', once: 1, to: 'a1_fremde' }
+    ]
+  },
+  a1_fremde: {
+    t: 'Fremde mit Schwertern', time: 'Tag 20, ~20:10 · Gekenterter Aal',
+    text: `Brühl zuckt mit den Schultern. „Söldner. Gute Stiefel, gute Klingen, schlechte Manieren. Einer hatte einen Ring mit einer schwarzen Schlange. Mit Flügeln.“
+
+Corvin stellt seinen Becher ab. „Eine geflügelte Schlange“, sagt er leise. „Das Zeichen der Zhentarim. Das Schwarze Netzwerk. Händler, Söldner, Schmuggler. Wer genug zahlt, bekommt sie.“
+
+„Und wer zahlt hier?“, fragt Saria.
+
+Niemand antwortet. Brannoc kratzt Bolzen hinter dem Ohr. „Jemand, der nicht will, dass die Lady in zehn Tagen redet“, brummt er.`,
+    opts: [
+      { l: '„Ich reite mit. Ich habe es ihr versprochen.“ – Alle kommen mit', set: s => on(s, 'alle_reiten', 'zhent_bekannt'), to: 'a2' },
+      { l: 'Mitreiten, aber Nibbet bleibt in Yartar und hört sich am Hafen um', set: s => on(s, 'nibbet_stadt', 'zhent_bekannt'), to: 'a1_nibbet' }
+    ]
+  },
+  a1_nibbet: {
+    t: 'Ohren am Hafen', time: 'Tag 20, ~20:20 · Gekenterter Aal',
+    text: `Nibbet nickt, bevor du die Frage zu Ende gestellt hast. „Gut. Ich mag Pferde sowieso nicht. Sie mögen mich auch nicht.“
+
+Er bricht ein Stück Brot ab und schiebt dir die Hälfte hin, wie immer. „Ich höre mich um. Wer fragt, wer zahlt, wer schläft wo. In drei Tagen weiß ich mehr über diese Schlangen als sie selbst.“
+
+Brühl sieht den Tiefengnom zweifelnd an, sagt aber nichts.`,
+    opts: [{ l: 'Schlafen gehen. Morgen geht es nach Blacksoil.', to: 'a2' }]
+  },
+
+  /* ================= TAG 21: BLACKSOIL ================= */
+  a2: {
+    t: 'Zurück in Blacksoil', time: 'Tag 21, ~18:30 · Blacksoil', day: 21,
+    enter: s => rest(s),
+    text: s => `Ihr reitet den ganzen Tag am Dessarin entlang nach Süden, mit Brühl und vier Reitern der Stadtwache. Der Fluss ist grau und breit, die Weiden am Ufer werfen schon gelbe Blätter ab.${s.f.nibbet_stadt ? ' Ohne Nibbet ist es stiller in der Gruppe. Saria sagt, sie vermisst sein Murren.' : ''}
+
+Bei Sonnenuntergang seht ihr die Dächer von Blacksoil. Die Felder sind schwarz und fruchtbar, auf dem Dorfplatz stehen neue Balken: Sie bauen wieder auf. Kinder rennen euch entgegen. Ein kleines Mädchen ruft: „Der Drow ist wieder da!“ und rennt dann doch schnell zu seiner Mutter zurück.
+
+Perrin Goodbarrel kommt aus der Aschespur, wischt sich die Hände an der Schürze ab und schüttelt dir lange die Hand. Hinter ihm steht die Rote Kettel, die Arme verschränkt, aber mit einem Lächeln.
+
+„Ihr habt es geschafft“, sagt Perrin. „Die Nachricht aus Yartar kam gestern. Der Uhrmacher ist gefallen.“
+
+Hrolf tritt aus der Tür, groß und bärtig, die Axt am Gürtel. „Die Lady ist oben“, sagt er. „Sie hat nicht gut geschlafen, seit der Bote kam. Sie fragt jeden Tag nach dir.“`,
+    opts: [
+      { l: 'Sofort zu Lady Ashill gehen', to: 'a3' },
+      { l: 'Erst mit Allie Marsk an der Theke reden', to: 'a4' },
+      { l: 'Nach Breville und Coldrake sehen', to: 'a5' }
+    ]
+  },
+  a3: {
+    t: 'Die Lady in der Kammer', time: 'Tag 21, ~19:00 · Aschespur, Obergeschoss',
+    text: `Lady Merivel Ashill sitzt am Fenster ihrer Kammer. Sie trägt noch das Reisekleid vom Reiherhof, inzwischen fleckig und geflickt. Ihr Haar ist streng gekämmt. Als du eintrittst, steht sie auf.
+
+„Ihr seid gekommen“, sagt sie. Sie versucht, kühl zu klingen. Es gelingt ihr nicht ganz.
+
+„Ich habe gehört, was in Yartar geschehen ist. Orsolan ist gefangen.“ Sie geht zwei Schritte, bleibt stehen. „Wisst Ihr, was das bedeutet? Er wird reden. Und dann werden andere Namen fallen. Namen von Leuten, die mehr Macht haben als ich.“
+
+Sie sieht dich direkt an. „Jemand will mich tot sehen, bevor ich in Yartar ankomme. Ich spüre es. Ihr habt mir Schutz versprochen. Gilt das noch?“`,
+    de: 'Was sagt Xaelith zu Ashill über sein Versprechen?',
+    opts: [
+      { l: '„Es gilt. Bis zum Prozess weiche ich nicht von deiner Seite.“', set: s => inc(s, 'ashill', 2), to: 'a3b' },
+      { l: '„Es gilt. Aber dafür will ich die Wahrheit. Wer sind diese anderen?“', roll: { k: 'Motiv erkennen', dc: 13, ok: 'a3_wahr', fail: 'a3b', okSet: s => inc(s, 'ashill') } },
+      { l: '„Ich halte mein Wort. Ob du es verdienst, sehen wir in Yartar.“', to: 'a3b' }
+    ]
+  },
+  a3_wahr: {
+    t: 'Eine Dame mit Schleier', time: 'Tag 21, ~19:15 · Aschespur, Obergeschoss',
+    enter: s => on(s, 'ashill_schleier'),
+    text: `Du siehst, wie sie mit sich ringt. Ihre Hände zittern. Sie hat Angst, aber nicht vor dir.
+
+„Ich war bei Orsolans Abenden“, sagt sie schließlich. „Dreimal. Wein, Musik, schöne Leute aus der Hochstadt. Man trank den Stundenwein und fühlte sich zwanzig Jahre jünger.“ Sie lacht bitter. „Ich hatte Schulden. Eine Dame hat mich eingeführt. Sie hat gesagt, der Uhrmacher hilft Leuten wie uns.“
+
+„Wer?“
+
+„Ich weiß ihren Namen nicht. Sie trug immer einen Schleier, und Handschuhe, auch beim Essen. Aber die anderen Gäste haben sich vor ihr verneigt.“ Ashill schließt die Augen. „In Yartar sage ich mehr. Vor Gericht. Wenn ich bis dahin noch lebe.“`,
+    opts: [{ l: 'Weiter', to: 'a3b' }]
+  },
+  a3b: {
+    t: 'Die Nacht in Blacksoil', time: 'Tag 21, ~21:00 · Aschespur',
+    text: s => `${s.n.ashill >= 2 ? 'Ashill nickt langsam. Zum ersten Mal sieht sie nicht aus wie eine Lady, sondern wie eine müde Frau, die jemandem glaubt. „Danke“, sagt sie leise.' : 'Ashill nickt knapp und dreht sich wieder zum Fenster.'}
+
+Unten in der Schankstube hat Perrin für alle gedeckt: Rübeneintopf, frisches Brot aus Blacksoils neuem Ofen, Apfelmost. Hrolf erzählt, dass Breville seit Tagen kein Wort gesagt hat und Coldrake jeden Abend betet.
+
+Später lehnt Saria sich zu dir. „Morgen nehmen wir die Flussstraße zurück. Über die Weidenfurt. Es ist der schnellste Weg, und das weiß jeder, der eine Karte lesen kann.“`,
+    opts: [
+      { l: 'Mit Allie Marsk an der Theke reden', if: s => !s.f.allie, to: 'a4' },
+      { l: 'Nach Breville und Coldrake sehen', if: s => !s.f.gefangene, to: 'a5' },
+      { l: 'In Trance gehen. Morgen früh brecht ihr auf.', to: 'a6' }
+    ]
+  },
+  a4: {
+    t: 'Allie weiß Bescheid', time: 'Tag 21 · Aschespur, Theke',
+    enter: s => on(s, 'allie', 'warnung_furt'),
+    text: s => `Allie Marsk poliert einen Becher, der längst sauber ist, und schenkt dir ein Bier ein, ohne zu fragen. „Geht aufs Haus. Wie immer. Bis an dein Lebensende, Drow, und bei euch Elfen ist das teuer für mich.“
+
+Dann beugt sie sich vor. „Vor drei Tagen war ein Mann hier. Freundlich, gutes Silber. Hat gefragt, wann die Gefangenen nach Yartar gebracht werden und welchen Weg die Wache nimmt. Ich hab gesagt, ich weiß es nicht.“ Sie tippt auf ihren Finger. „Er hatte einen Ring. Schwarze Schlange mit Flügeln.“
+
+„Und dann?“
+
+„Ist er nach Norden geritten. Richtung Weidenfurt.“${s.f.zhent_bekannt ? '\n\nCorvin, der neben dir steht, nickt grimmig. „Zhentarim.“' : ''}`,
+    opts: [
+      { l: 'Zu Lady Ashill gehen', if: s => !s.seen.a3, to: 'a3' },
+      { l: 'Nach Breville und Coldrake sehen', if: s => !s.f.gefangene, to: 'a5' },
+      { l: 'In Trance gehen. Morgen früh brecht ihr auf.', to: 'a6' }
+    ]
+  },
+  a5: {
+    t: 'Zwei Gefangene', time: 'Tag 21 · Aschespur, Keller',
+    enter: s => on(s, 'gefangene'),
+    text: `Im Keller der Aschespur sitzen Breville und Coldrake in zwei Verschlägen, getrennt durch eine Bretterwand.
+
+Breville, die Feuerpriesterin, hebt nicht einmal den Kopf. Ihre Hände sind gefesselt, die Narben vom Glutspalt glänzen im Fackellicht. „Das Herz schläft nur“, flüstert sie. „Feuer vergisst nicht.“ Mehr sagt sie nicht.
+
+Coldrake dagegen steht sofort auf. Er ist dünner geworden. „Der Uhrmacher“, sagt er. „Ich habe gehört … Habt Ihr den Tee getrunken?“
+
+„Nein.“
+
+Er atmet aus, als wäre ihm ein Stein vom Herzen gefallen. „Gut. Gut.“ Er setzt sich wieder. „Ich werde vor Gericht alles sagen, was ich weiß. Ich habe Brot vergiftet, für Gold. Ich will nicht, dass jemand denkt, ich hätte es nicht gewusst.“`,
+    opts: [
+      { l: 'Zu Lady Ashill gehen', if: s => !s.seen.a3, to: 'a3' },
+      { l: 'Mit Allie Marsk an der Theke reden', if: s => !s.f.allie, to: 'a4' },
+      { l: 'In Trance gehen. Morgen früh brecht ihr auf.', to: 'a6' }
+    ]
+  },
+
+  /* ================= TAG 22: DIE WEIDENFURT ================= */
+  a6: {
+    t: 'Die Flussstraße', time: 'Tag 22, ~07:00 · Flussstraße nach Norden', day: 22,
+    enter: s => rest(s),
+    text: s => `Im Morgennebel verlasst ihr Blacksoil. Ashill sitzt in einem geschlossenen Wagen, Hrolf lenkt. Breville und Coldrake sitzen gefesselt auf einem offenen Karren hinter ihr, bewacht von zwei Reitern der Wache. Brühl reitet vorne, ihr verteilt euch um die Wagen.
+
+Gegen Mittag seht ihr die Weidenfurt. Der Dessarin wird hier breit und flach, die Straße führt durch das Wasser. Am anderen Ufer stehen dichte Weiden und eine verfallene Zollhütte. Ein schöner Platz für eine Rast. Und ein schöner Platz für einen Hinterhalt.${s.f.warnung_furt ? '\n\nDu denkst an Allies Worte: *Richtung Weidenfurt.*' : ''}`,
+    opts: [
+      { l: 'Saria vorausschicken, um das andere Ufer zu erkunden', roll: { who: 'Saria', k: 'Überlebenskunst', dc: 14, ok: 'a7_gesehen', fail: 'a7_falle' } },
+      { l: 'Selbst vorausgehen, im Schatten der Weiden', roll: { k: 'Wahrnehmung', dc: 14, adv: s => !!s.f.warnung_furt, ok: 'a7_gesehen', fail: 'a7_falle' } },
+      { l: 'Einfach weiterfahren, aber alle in Bereitschaft', to: 'a7_falle' }
+    ]
+  },
+  a7_gesehen: {
+    t: 'Augen in den Weiden', time: 'Tag 22, ~12:00 · Weidenfurt',
+    enter: s => on(s, 'furt_gesehen'),
+    text: `Zwischen den Weiden am anderen Ufer glänzt etwas. Stahl. Dann siehst du mehr: zwei Armbrustschützen im Dach der Zollhütte, vier Söldner hinter den Bäumen, eine Frau mit einem Säbel, die leise Befehle gibt. Und ein Mann in einem dunkelroten Mantel, dessen Finger schon glühen.
+
+Sie warten darauf, dass die Wagen mitten im Fluss stecken.
+
+Du gibst den anderen ein Zeichen. Brühl flucht leise. „Sieben, acht Leute. Und ein Magier.“`,
+    opts: [
+      { l: 'Angreifen, bevor sie bereit sind', to: 'a8_angriff' },
+      { l: 'Ashills Wagen zurückhalten und den Hinterhalt von der Seite aufrollen', to: 'a8_angriff' }
+    ]
+  },
+  a7_falle: {
+    t: 'Mitten im Fluss', time: 'Tag 22, ~12:00 · Weidenfurt',
+    text: `Die Wagen rollen in die Furt. Das Wasser reicht den Pferden bis zu den Knien. Hrolf treibt sie an, die Räder knirschen über die Steine.
+
+Dann hörst du ein Klacken. Und noch eins.
+
+Ein Armbrustbolzen schlägt in die Wand von Ashills Wagen, nur eine Handbreit neben dem Fenster. Drinnen schreit die Lady. Aus den Weiden am anderen Ufer brechen Söldner hervor, eine Frau mit einem Säbel vorneweg. In einem dunkelroten Mantel hebt ein Magier die Hände, und Feuer flackert zwischen seinen Fingern.
+
+„Die Lady!“, brüllt die Söldnerhauptfrau. „Nur die Lady!“`,
+    opts: [{ l: 'Kämpfen!', to: 'a8_falle' }]
+  }
+});
+
+const FURT = surprised => ({
+  foeInit: 2, surprised, surprise: !surprised,
+  allies: s => ['Brannoc', 'Saria', 'Corvin', 'Maelis'].concat(s.f.nibbet_stadt ? [] : ['Nibbet']).concat(['Bolzen', 'Asche', 'Hrolf']),
+  foes: s => [
+    { n: 'Hauptfrau Brisk', hp: 58, ac: 16, dex: 2, con: 3, tx: .5, flee: .25, at: [{ n: 'Säbel', b: 5, d: '1d8+3', t: 'Hieb', x: 2 }] },
+    MERC(1), MERC(2), MERC(3), MERC(4), XBOW(1), XBOW(2), ZMAGE('Magier im roten Mantel')
+  ],
+  lair: (s, C, a) => { if (C.special.ashill === undefined) C.special.ashill = 13; },
+  roundEnd: (s, C, a) => {
+    if (!(C.special.ashill > 0)) return;
+    const xb = a.alive(C.foes).filter(f => f.xb);
+    if (!xb.length) return;
+    if (C.dark > 0) { a.cLog('<i>Die Armbrustschützen sehen den Wagen in deiner Dunkelheit nicht.</i>'); return; }
+    xb.forEach(f => {
+      if (a.rnd(3) === 3 || !(C.special.ashill > 0)) return;
+      if (C.special.cover) { a.cLog(`<i>${a.esc(f.n)} schießt auf Ashills Wagen. Du stehst vor dem Fenster und schlägst den Bolzen aus der Luft.</i>`); return; }
+      const r = a.atkRoll(4); if (r.tot < 12 && !r.crit) { a.cLog(`<i>${a.esc(f.n)} schießt auf Ashills Wagen: W20 ${r.txt} +4 = ${r.tot} → der Bolzen bleibt im Holz stecken.</i>`); return; }
+      const d = a.roll('1d8+2'); C.special.ashill = Math.max(0, C.special.ashill - d.t);
+      a.cLog(`<i>${a.esc(f.n)} schießt auf Ashills Wagen: W20 ${r.txt} +4 = ${r.tot} → <b>Ashill ist getroffen</b>, ${d.t} Schaden (Ashill ${C.special.ashill}/13).</i>`);
+      if (C.special.ashill === 0) { s.f.ashill_tot = 1; a.cLog('<b class="no">Lady Ashill sackt im Wagen zusammen. Sie rührt sich nicht mehr.</b>'); }
+    });
+  },
+  status: (s, C) => `Lady Ashill: <b>${C.special.ashill ?? 13}/13 TP</b>${C.special.cover ? ' · du deckst den Wagen' : ''}`,
+  actions: [
+    { l: 'Zu Ashills Wagen eilen und sie decken (Bewegung, kostet keine Aktion)', free: 1, if: (s, C) => !C.special.cover && (C.special.ashill ?? 13) > 0, use: (s, C, a) => { C.special.cover = 1; a.cLog('<b>Xaelith</b> springt zu Ashills Wagen und stellt sich vor das Fenster. Bolzen auf den Wagen fängst du ab.'); } }
+  ],
+  win: 'a9', lose: 'a9_lose',
+  after: s => { s.xp += 300; }
+});
+add({
+  a8_angriff: {
+    t: 'Gegenangriff an der Weidenfurt', time: 'Tag 22, ~12:05 · Weidenfurt',
+    text: `Ihr wartet nicht, bis die Falle zuschnappt. Saria legt einen Pfeil auf, Brannoc zieht das Schwert, Bolzen und Asche ducken sich ins Ufergras. Ashills Wagen bleibt am diesseitigen Ufer, Hrolf mit der Axt daneben.
+
+Du gehst durchs flache Wasser, schnell und lautlos. Dann bricht der Kampf los.
+
+*Ziel des Kampfes: Besiegt die Söldner. Die Armbrustschützen wollen Lady Ashill im Wagen treffen. Du kannst sie decken oder mit Dunkelheit blenden.*`,
+    combat: FURT(false)
+  },
+  a8_falle: {
+    t: 'Hinterhalt an der Weidenfurt', time: 'Tag 22, ~12:00 · Weidenfurt',
+    text: `Wasser spritzt auf, Pferde wiehern, Brühl brüllt Befehle. Die Söldner stürmen durch die Furt auf die Wagen zu.
+
+*Ziel des Kampfes: Besiegt die Söldner. Die Armbrustschützen wollen Lady Ashill im Wagen treffen. Du kannst sie decken oder mit Dunkelheit blenden.*`,
+    combat: FURT(true)
+  },
+  a9_lose: {
+    t: 'Wasser und Dunkelheit', time: 'Tag 22, Nachmittag · Weidenfurt',
+    enter: s => { on(s, 'furt_verloren'); s.hp = Math.max(s.hp, 1); },
+    text: s => `Du kommst am Ufer zu dir. Maelis kniet über dir, ihre Hände leuchten silbern. Dein Atem brennt.
+
+„Bleib liegen“, sagt sie. „Sie sind weg.“
+
+Brannoc und Brühl haben die Söldner am Ende vertrieben. Zwei Wachen sind verletzt. ${s.f.ashill_tot ? 'Und Lady Ashill liegt still in ihrem Wagen.' : 'Lady Ashill sitzt zitternd im Wagen, eine Schramme an der Stirn, aber sie lebt.'} Einen der Söldner hat Saria am Bein erwischt. Er liegt gefesselt im Gras.`,
+    opts: [{ l: 'Den gefangenen Söldner befragen', to: 'a10' }]
+  },
+  a9: {
+    t: 'Nach dem Kampf', time: 'Tag 22, ~12:30 · Weidenfurt',
+    text: s => `Der Fluss trägt einen roten Mantel davon. Die Söldner, die noch laufen können, fliehen in die Weiden. Brühl verbindet sich fluchend den Arm.
+
+${s.f.ashill_tot ? 'Du reißt die Tür von Ashills Wagen auf. Lady Merivel Ashill liegt auf der Bank, ein Bolzen in der Brust. Ihre Augen sind offen. Maelis kniet sich neben sie, betet, legt die Hände auf. Dann schüttelt sie den Kopf.\n\nDu hattest es ihr versprochen.' : 'Ashill sitzt im Wagen, kreidebleich, die Hände um die Knie geschlungen. Neben ihrem Kopf stecken zwei Bolzen im Holz. „Ihr habt Wort gehalten“, flüstert sie. „Ihr habt wirklich Wort gehalten.“'}
+
+Saria zerrt einen verletzten Söldner aus dem Ufergras, einen jungen Mann mit Sommersprossen und einer Schlangentätowierung am Handgelenk. Er hält sich das Bein und starrt dich an. Einen Drow hat er nicht erwartet.`,
+    enter: s => { if (!s.f.ashill_tot) inc(s, 'ashill', 2); },
+    opts: [{ l: 'Den gefangenen Söldner befragen', to: 'a10' }]
+  },
+  a10: {
+    t: 'Der Junge mit der Schlange', time: 'Tag 22, ~12:45 · Weidenfurt',
+    text: `Der Söldner heißt Pim, sagt er. Er ist vielleicht zwanzig. Er zittert.
+
+„Ich sag nichts“, sagt er. „Die bringen mich um.“`,
+    de: 'Wie bringt Xaelith den Söldner zum Reden? Beschreibe es in einem oder zwei Sätzen.',
+    opts: [
+      { l: 'Ruhig neben ihm in die Hocke gehen: „Hier bringt dich niemand um. Rede.“', roll: { k: 'Überzeugen', dc: 13, ok: 'a10_ok', fail: 'a10_no' } },
+      { l: 'Brannoc ihn einschüchtern lassen', roll: { who: 'Brannoc', k: 'Einschüchtern', dc: 12, ok: 'a10_ok', fail: 'a10_no' } },
+      { l: 'Ihm wortlos in die Augen sehen, bis er bricht (Einschüchtern)', roll: { k: 'Einschüchtern', dc: 11, adv: true, ok: 'a10_ok', fail: 'a10_no' } }
+    ]
+  },
+  a10_ok: {
+    t: 'Silber mit einem Anker', time: 'Tag 22, ~13:00 · Weidenfurt',
+    enter: s => on(s, 'zhent', 'anker', 'voss'),
+    text: `Pim schluckt. Dann sprudelt es aus ihm heraus.
+
+„Wir sind vom Schwarzen Netzwerk. Zhentarim. Unser Hauptmann in Yartar heißt Kalder Voss. Er hat gesagt: Die Lady darf Yartar nicht erreichen. Die anderen sind egal.“
+
+„Wer bezahlt Voss?“
+
+„Weiß ich nicht! Ehrlich. Jemand aus der Hochstadt. Jemand Reiches.“ Er greift in seine Tasche und zieht eine Silbermünze heraus. Sie ist frisch geprägt, und auf der Rückseite ist ein kleiner Anker eingeschlagen. „Damit haben sie uns bezahlt. Alle Münzen hatten den Anker. Voss hat gelacht und gesagt, die Dame ist zu geizig für anständiges Gold.“
+
+Corvin nimmt die Münze und dreht sie im Licht. „Ein Ankerstempel. Das ist ein Zeichen von einer Reederei. Davon gibt es in Yartar vielleicht drei oder vier.“`,
+    opts: [{ l: 'Pim an Brühl übergeben und weiter nach Yartar', to: 'a11' }]
+  },
+  a10_no: {
+    t: 'Schweigen', time: 'Tag 22, ~13:00 · Weidenfurt',
+    enter: s => on(s, 'zhent', 'anker'),
+    text: `Pim presst die Lippen zusammen und schüttelt den Kopf. Er hat mehr Angst vor seinen eigenen Leuten als vor dir.
+
+Aber als Brühl ihn fesselt, fällt eine Silbermünze aus seiner Tasche. Saria hebt sie auf. Sie ist frisch geprägt, und auf der Rückseite ist ein kleiner Anker eingeschlagen.
+
+Corvin dreht sie im Licht. „Ein Ankerstempel. Das ist das Zeichen einer Reederei. Davon gibt es in Yartar vielleicht drei oder vier.“`,
+    opts: [{ l: 'Pim an Brühl übergeben und weiter nach Yartar', to: 'a11' }]
+  },
+  a11: {
+    t: 'Ankunft in Yartar', time: 'Tag 22, ~19:00 · Wasserbaron-Halle',
+    text: s => `Bei Sonnenuntergang erreicht ihr Yartar. Die Gezeitenuhr auf der Mole steht still, ihr Zifferblatt ist dunkel. Niemand hat sie wieder aufgezogen.
+
+Die Gefangenen werden in die Zellen unter der Wasserbaron-Halle gebracht. Die Kerkermeisterin, eine breite Frau namens Wenna Strick mit einem Schlüsselbund so groß wie ein Teller, nimmt sie in Empfang. ${s.f.ashill_tot ? 'Lady Ashills Leichnam wird in den Tempel gebracht.' : 'Hrolf besteht darauf, vor Ashills Zelle zu schlafen. Wenna Strick zuckt mit den Schultern und gibt ihm eine Decke.'}
+
+${s.f.nibbet_stadt ? 'Im Gekenterten Aal wartet Nibbet schon auf euch, mit vollem Mund und vielen Neuigkeiten. „Die Zhentarim wohnen irgendwo am Silberkai“, sagt er. „Ich weiß noch nicht, wo genau. Aber ich weiß, wer sie kennt: Rielle.“' : 'Im Gekenterten Aal stellt Mutter Ossa euch wortlos Eintopf hin.'}
+
+Der Prozess ist in acht Tagen.`,
+    enter: s => { if (s.f.nibbet_stadt) on(s, 'tipp_rielle'); },
+    opts: [{ l: 'Schlafen. Am Morgen ruft die Baronin.', to: 'morgen' }]
+  },
+  morgen: {
+    t: s => s.day === 30 ? 'Der Tag des Prozesses' : 'Ein neuer Morgen',
+    enterAlways: s => { s.day = (s.day || 22) + 1; rest(s); S_time(s); },
+    text: s => s.day === 23 ? `Am Morgen von Tag 23 schickt die Baronin nach euch. In der Wasserbaron-Halle tagt der Stadtrat, und es geht um euch.` :
+      s.day === 28 ? `Tag 28. Heute ist die Anhörung vor dem Stadtrat. Rusk hat sie beantragt, und die Baronin konnte sie nicht verweigern: Es geht darum, ob ein Drow vor Gericht als Zeuge sprechen darf.` :
+      s.day === 30 ? `Tag 30. Die Glocken von Yartar läuten. Heute ist der Prozess.` :
+      `Tag ${s.day}. Der Mond über dem Fluss ist ein wenig dicker als gestern. ${30 - s.day} Tage bis zum Prozess.${s.day === 29 ? ' Morgen ist es so weit.' : ''}`,
+    opts: [
+      { l: 'In den Ratssaal', if: s => s.day === 23, to: 'y1' },
+      { l: 'Zur Anhörung', if: s => s.day === 28, to: 'h1' },
+      { l: 'Zum Gericht', if: s => s.day === 30, to: 'p1' },
+      { l: 'Den Tag planen', if: s => ![23, 28, 30].includes(s.day), to: 'hub' }
+    ]
+  },
+
+  /* ================= TAG 23: DER RAT ================= */
+  y1: {
+    t: 'Die Ratsherrin mit dem Schleier', time: 'Tag 23, ~09:00 · Wasserbaron-Halle, Ratssaal', day: 23,
+    text: s => `Der Ratssaal ist hoch und kalt. Durch bunte Fenster fällt Licht auf einen langen Tisch, an dem zwölf Ratsleute sitzen. Am Kopfende sitzt Nestra Ruthiol, die Wasserbaronin, mit tiefen Schatten unter den Augen.
+
+Ein Mann in einem schwarzen Anwaltsrock spricht gerade. Er ist schlank, mit glatt gekämmtem Haar und einer Stimme wie geöltes Holz. „… und deshalb beantragt Ratsherrin Maraven, den Prozess zu verschieben, bis die Vorwürfe geprüft sind. Wir sprechen hier über die Aussage eines *Drow*, Euer Gnaden. Jedes Kind in Yartar weiß, was Drow sind.“
+
+Als du eintrittst, drehen sich alle Köpfe. Jemand flüstert. Ein alter Ratsherr macht ein Schutzzeichen.
+
+Neben dem Anwalt sitzt eine Frau in einem nachtblauen Kleid. Ihr Gesicht ist hinter einem dünnen Schleier verborgen, ihre Hände stecken in grauen Handschuhen. An ihrem Kragen glänzt eine silberne Brosche: **ein kleiner Anker**.
+
+„Ratsherrin Isolde Maraven“, sagt Corvin leise neben dir. „Die größte Reederin am Dessarin. Ihr gehört die Hälfte der Kähne auf dem Fluss.“
+
+Die Baronin hebt die Hand. „Der Antrag ist abgelehnt, Meister Rusk. Der Prozess findet am Tag 30 statt.“
+
+Rusk verbeugt sich glatt. „Dann beantragen wir eine Anhörung über die Zeugen. Am Tag 28. Das ist unser Recht.“
+
+Die Baronin presst die Lippen zusammen. „Gewährt.“`,
+    opts: [
+      { l: 'Maraven genau beobachten', roll: { k: 'Wahrnehmung', dc: 13, ok: 'y1_blick', fail: 'y2' } },
+      { l: 'Laut sagen: „Ich werde da sein.“', set: s => inc(s, 'mut'), to: 'y2' },
+      { l: 'Schweigen und nach der Sitzung zur Baronin gehen', to: 'y2' }
+    ]
+  },
+  y1_blick: {
+    t: 'Unter dem Schleier', time: 'Tag 23, ~09:20 · Ratssaal',
+    enter: s => on(s, 'maraven_hint'),
+    text: `Du siehst genauer hin. Maraven sitzt sehr gerade, wie eine junge Frau. Aber als sie nach ihrem Wasserglas greift, rutscht der Handschuh ein wenig. Die Haut darunter ist dünn wie Papier, mit braunen Flecken. Die Hand einer sehr alten Frau.
+
+Und unter dem Schleier, am Haaransatz, ist ihr dunkles Haar an den Wurzeln weiß. Eine Fingerbreite weiß. Als wäre es in wenigen Tagen gewachsen.
+
+Sie bemerkt deinen Blick. Für einen Moment siehst du ihre Augen durch den Schleier. Dann zieht sie den Handschuh zurecht und dreht sich weg.`,
+    opts: [{ l: 'Nach der Sitzung zur Baronin', to: 'y2' }]
+  },
+  y2: {
+    t: 'Die Baronin unter vier Augen', time: 'Tag 23, ~10:00 · Wasserbaron-Halle, Arbeitszimmer',
+    text: s => `Nestra Ruthiol schließt die Tür hinter euch und lässt sich in ihren Stuhl fallen.
+
+„Rusk ist der beste Anwalt der Stadt, und Maraven bezahlt ihn“, sagt sie. „Sie sagt, sie will nur ‚Gerechtigkeit für Yartar‘. Aber sie hat seit drei Tagen jeden Ratsherrn besucht.“ Sie reibt sich die Augen. ${s.f.zhent ? '\n\nDu legst die Münze mit dem Anker auf ihren Tisch und erzählst von der Weidenfurt. Die Baronin wird still. „Maravens Reederei stempelt ihr Silber mit einem Anker“, sagt sie langsam. „Aber das tun drei andere Häuser auch. Ein Anker ist kein Beweis. Nicht gegen eine Ratsherrin.“' : ''}
+
+„Hört mir zu. Ich habe das Messingbuch, Orsolans Liste der Gäste und der gekauften Jahre. Aber die meisten Namen sind verschlüsselt. Tarr konnten wir überführen, weil er dumm war. Die anderen sind klüger.“ Sie sieht dich an. „Ihr habt acht Tage. Findet heraus, wer hinter den Zhentarim steckt. Und sorgt dafür, dass meine Zeugen den Prozess erleben.“
+
+Sie gibt dir einen Ring mit dem Siegel der Wasserbarone. „Damit lässt euch Wenna Strick in den Kerker. Zu jedem Gefangenen.“`,
+    enter: s => on(s, 'siegelring'),
+    opts: [{ l: 'Den Tag planen', to: 'hub' }]
+  }
+});
+/* Hilfsfunktion: Zeit für die Kopfzeile */
+function S_time(s) { s.time = `Tag ${s.day}, Morgen · Yartar`; }
+
+/* ================= TAGE 23–29: DER HUB ================= */
+const endDay = s => {
+  const d = s.day; on(s, 'tag' + d);
+  s._next = d >= 24 && !s.f.gift_done && s.n.koeder_tag !== d ? 'n_gift' : d === 26 && !s.f.glas_entschieden && !s.f.glas_corvin_sicher ? 'n_glas' : d >= 29 ? 'f1' : 'n_ruhig';
+};
+const DONE = (l = 'Den Tag beschließen') => ({ l, set: endDay, to: s => s._next });
+const left = s => 30 - s.day;
+
+add({
+  hub: {
+    t: s => `Tag ${s.day}: Was tust du heute?`, time: s => `Tag ${s.day}, Vormittag · Yartar`,
+    text: s => `${s.day === 29 ? 'Der letzte Tag vor dem Prozess. Was du heute nicht schaffst, bleibt ungetan.' : `Noch ${left(s)} Tage bis zum Prozess. Jeder Weg kostet dich einen Tag.`} Deine Gefährten warten im Gekenterten Aal auf deine Entscheidung.
+
+**Was ihr bisher gegen den Drahtzieher in der Hand habt:**
+${proofList(s)}`,
+    state: s => 'BEWEISE GEGEN DEN DRAHTZIEHER:\n' + proofList(s),
+    opts: [
+      { l: 'In den Kerker: mit Ysmar Orsolan sprechen', if: s => !s.f.lead_k && !s.f.orsolan_tot, to: 'k1' },
+      { l: 'In den Kerker: mit Vesna Krail sprechen', if: s => !s.f.lead_v, to: 'v1' },
+      { l: 'In den Kerker: Lady Ashill ein Angebot machen', if: s => !s.f.lead_a && !s.f.ashill_tot, to: 'c1' },
+      { l: s => s.f.tipp_rielle ? 'Mit Nibbet zu Rielle Sanddorn am Nordkai (Hand von Yartar)' : 'Nibbet fragen, wer in Yartar die Zhentarim kennt', if: s => !s.f.lead_r, to: 'r1' },
+      { l: 'Maelis will dich unter vier Augen sprechen', if: s => s.day >= 24 && !s.f.glas_entschieden && !s.f.glas_corvin && !s.f.glas_gestohlen, to: 'g1' },
+      { l: 'Den Unterschlupf der Zhentarim im Lagerhaus Sieben auskundschaften', if: s => s.f.zhent_ort && !s.f.lead_s, to: 's1' },
+      { l: 'Im Stundenhaus helfen und trainieren (ein ruhiger Tag)', to: 'ruhe' }
+    ]
+  },
+  ruhe: {
+    t: 'Ein ruhiger Tag', time: s => `Tag ${s.day} · Stundenhaus, Kaiviertel`,
+    text: `Ihr helft in der Armenküche am Kai. Brannoc schleppt Säcke, Saria schält Zwiebeln, Maelis verbindet Hände. Die Menschen, die vor einer Woche noch grau und müde waren, lachen und streiten wieder. Eine alte Frau, Hanne, drückt dir einen Apfel in die Hand und sagt nichts. Sie lächelt nur.
+
+Am Abend übst du auf dem Dach des Aals deine Formen, bis die Sterne kommen. Atem, Haltung, Stille.`,
+    opts: [DONE()]
+  },
+
+  /* ---------- A: ORSOLAN ---------- */
+  k1: {
+    t: 'Der Mann, der die Stunden zählt', time: s => `Tag ${s.day} · Kerker unter der Wasserbaron-Halle`,
+    enter: s => on(s, 'lead_k'),
+    text: `Wenna Strick sieht den Siegelring, brummt und schließt auf. Die Treppe ist feucht, die Luft riecht nach Fluss und Kerzenwachs.
+
+Ysmar Orsolan sitzt auf einer Pritsche in der hintersten Zelle. Er ist ein sehr alter Mann geworden. Seine Haut ist durchsichtig wie Pergament, seine Hände zittern ohne Pause. Er hat einen Strohhalm in der Hand und klopft damit auf die Steinwand. Tick. Tick. Tick.
+
+„Er zählt“, sagt Wenna Strick. „Tag und Nacht. Sagt kein Wort. Isst kaum.“
+
+Corvin steht neben dir. In seiner Tasche hat er den silbernen Kelch. „Für Liane, unser Morgenstern.“`,
+    opts: [
+      { l: 'Corvin den Kelch auf den Boden der Zelle stellen lassen, dann sprechen', roll: { k: 'Überzeugen', dc: 14, adv: true, ok: 'k_ok', fail: 'k_no' } },
+      { l: 'Allein hineingehen und dich still neben ihn setzen', roll: { k: 'Motiv erkennen', dc: 13, ok: 'k_ok', fail: 'k_no' } },
+      { l: 'Ihn direkt fragen: „Wer hat bei dir Jahre gekauft?“', roll: { k: 'Einschüchtern', dc: 16, ok: 'k_ok', fail: 'k_no' } }
+    ]
+  },
+  k_ok: {
+    t: 'Die Witwe vom Silberkai', time: s => `Tag ${s.day} · Kerker`,
+    enter: s => on(s, 'orsolan_spricht', 'wissen_altern'),
+    text: `Das Klopfen hört auf. Orsolan sieht dich an, und seine Augen sind für einen Moment klar.
+
+„Isolde“, sagt er. „Isolde Maraven. Die Witwe vom Silberkai. Sie war meine erste Kundin, nach Liane. Sie hat mir das Geld für den neuen Turm gegeben. Fünfundzwanzig Jahre hat sie gekauft, in zehn Jahren. Mehr als alle anderen.“
+
+Er lacht, leise und brüchig. „Und jetzt holen die Jahre sie ein. Die gekaufte Zeit war nie ihre. Als ihr die Gläser zerbrochen habt, flog sie zurück, und jetzt altert Isolde jeden Tag um ein Jahr. Fünfundzwanzig Tage lang. Bis sie so alt ist, wie sie wirklich ist.“
+
+Er hebt einen zitternden Finger. „Es sei denn, sie findet noch ein Glas. Ein volles.“
+
+Neben dir wird Corvin bleich wie die Wand.
+
+„Sie wird nicht zulassen, dass ich vor Gericht spreche“, flüstert Orsolan. „Sie weiß, dass ich ihren Namen kenne. Passt auf mich auf, Drow. Wie komisch. Ich bitte einen Drow, auf mich aufzupassen.“
+
+Dann klopft er wieder. Tick. Tick. Tick.`,
+    opts: [
+      { l: 'Corvin draußen fragen, warum er so bleich ist', to: 'k_corvin' },
+      DONE()
+    ]
+  },
+  k_corvin: {
+    t: 'Corvin weicht aus', time: s => `Tag ${s.day} · Treppe zum Kerker`,
+    text: s => `Auf der Treppe bleibt Corvin stehen. Er sieht dich nicht an.
+
+„Es ist nichts“, sagt er. „Mir ist nur kalt. Da unten ist es kalt.“
+
+Er geht schneller als du die Treppe hinauf.${s.f.glas_entschieden ? '' : '\n\nAm Abend sitzt Maelis lange neben dir am Kamin und schweigt. Einmal holt sie Luft, als wollte sie etwas sagen. Dann lässt sie es.'}`,
+    opts: [DONE()]
+  },
+  k_no: {
+    t: 'Tick. Tick. Tick.', time: s => `Tag ${s.day} · Kerker`,
+    enter: s => on(s, 'wissen_altern_halb'),
+    text: `Orsolan klopft weiter. Tick. Tick. Tick. Er sieht euch nicht an.
+
+Nur einmal, als ihr schon an der Tür seid, murmelt er etwas. „Fünfundzwanzig. Fünfundzwanzig Tage. Dann ist sie so alt wie ich.“
+
+Corvin fragt: „Wer?“ Aber Orsolan klopft nur weiter.`,
+    opts: [DONE()]
+  },
+
+  /* ---------- B: VESNA ---------- */
+  v1: {
+    t: 'Vesna im Kerker', time: s => `Tag ${s.day} · Kerker unter der Wasserbaron-Halle`,
+    enter: s => on(s, 'lead_v'),
+    text: `Vesna Krail sitzt in einer Zelle mit einem kleinen Fenster hoch oben. Durch das Gitter fällt ein Streifen Licht. Ihre Finger sind noch immer voller Tinte, obwohl sie hier nichts zu schreiben hat.
+
+Sie steht auf, als sie dich sieht. Die erste Frage ist nicht über sie selbst.
+
+„Tomek. Wie geht es Tomek? Niemand sagt mir etwas.“`,
+    de: 'Was erzählt Xaelith Vesna über ihren Bruder?',
+    opts: [
+      { l: '„Es geht ihm gut. Saria und Asche passen ab heute auf ihn auf. Niemand kommt an ihn heran.“', set: s => on(s, 'tomek_schutz'), to: 'v2' },
+      { l: '„Er ist gesund. Seine Haare sind wieder braun. Aber wir müssen über das Messingbuch reden.“', to: 'v2' }
+    ]
+  },
+  v2: {
+    t: 'Das Messingbuch', time: s => `Tag ${s.day} · Kerker`,
+    text: s => `${s.f.tomek_schutz ? 'Vesna schließt die Augen. Eine Träne läuft über ihre Wange, und sie wischt sie nicht weg. „Danke“, sagt sie. „Schon wieder.“' : 'Vesna atmet auf. „Braun“, wiederholt sie. „Gut.“'}
+
+Du fragst nach dem Messingbuch. Nach den Namen. Nach den verschlüsselten Zeilen.
+
+Vesna setzt sich wieder. „Ich habe die Einträge geschrieben“, sagt sie. „Jeden. Der Meister hat diktiert. Wenn ich die Namen nenne, bin ich die Einzige, die sie beweisen kann. Weißt du, was das heißt? Dass ich die Nächste bin, die man im Fluss findet.“`,
+    opts: [
+      { l: '„Wenn du aussagst, spreche ich vor Gericht für dich. Du hast am Ende geholfen.“', roll: { k: 'Überzeugen', dc: 14, adv: s => !!s.f.tomek_schutz, ok: 'v_ok', fail: 'v_no' } },
+      { l: 'Maelis sprechen lassen: über Schuld, Vergebung und einen neuen Anfang', roll: { who: 'Maelis', k: 'Überzeugen', dc: 13, adv: s => !!s.f.tomek_schutz, ok: 'v_ok', fail: 'v_no' } },
+      { l: '„Die Leute, die du schützt, haben deinen Bruder fast getötet.“', roll: { k: 'Motiv erkennen', dc: 13, ok: 'v_ok', fail: 'v_no' } }
+    ]
+  },
+  v_ok: {
+    t: 'Die Witwe vom Silberkai', time: s => `Tag ${s.day} · Kerker`,
+    enter: s => { on(s, 'vesna_zeugin', 'schluessel'); if (s.f.b_abschrift) on(s, 'b_entschluesselt'); },
+    text: s => `Vesna sieht lange auf ihre Tintenfinger. Dann nickt sie.
+
+„Die Schlüssel sind einfach. Der Meister liebte Rätsel, aber keine schweren. Jeder Gast hat einen Beinamen. ‚Der Hafenhund‘ war Tarr. ‚Die Witwe vom Silberkai‘ ist Isolde Maraven. Fünfundzwanzig Jahre, in zehn Raten. Sie hat mit Silber bezahlt, gestempelt mit einem Anker.“
+
+Sie sieht auf. „Und ihre Kähne haben den roten Staub aus Blacksoil geholt. In Weinfässern. Ich habe die Frachtlisten selbst geschrieben.“
+
+„Wirst du das vor Gericht sagen?“
+
+„Ja.“ Ihre Stimme ist ganz ruhig. „Ich habe genug Zeit gestohlen. Ich will nicht auch noch die Wahrheit stehlen.“${s.f.b_abschrift ? '\n\nDu zeigst ihr Rielles Abschrift des Messingbuchs. Vesna fährt mit dem Finger über die Zeilen und tippt auf eine: *Die Witwe vom Silberkai – 25*. „Da. Und da. Und da.“ Corvin schreibt alles mit.' : '\n\nSie erklärt dir den Schlüssel: Jeder Beiname steht am Anfang einer Zeile, die Zahl am Ende sind die Jahre. Mit einer Abschrift des Buches könnte Corvin jede Zeile lesen.'}`,
+    opts: [DONE()]
+  },
+  v_no: {
+    t: 'Nicht noch einmal', time: s => `Tag ${s.day} · Kerker`,
+    text: `Vesna schüttelt den Kopf. „Nein. Ich habe einmal jemandem vertraut, der mir Gutes versprochen hat. Ihr wisst, wie das ausgegangen ist.“
+
+Sie dreht sich zur Wand. „Geht. Bitte.“
+
+Als du die Treppe hinaufsteigst, hörst du sie leise weinen.`,
+    opts: [DONE()]
+  },
+
+  /* ---------- C: ASHILL ---------- */
+  c1: {
+    t: 'Ein Angebot für die Lady', time: s => `Tag ${s.day} · Kerker, Ashills Zelle`,
+    enter: s => on(s, 'lead_a'),
+    text: s => `Hrolf sitzt auf einem Hocker vor Ashills Zelle und schnitzt an einem Stück Holz. Er nickt dir zu und rückt zur Seite.
+
+In der Zelle sitzt nicht nur Ashill. Neben ihr steht ein dünner Mann mit Tintenfingern und einer Brille auf der Nase: Dobbin Kreel, ihr Notar. Du hast ihm in der Gezeitenuhr-Sache ihren Brief übergeben. Er verbeugt sich vor dir, tiefer als nötig.
+
+„Meister Xaelith. Ich vertrete die Lady vor Gericht. Ich muss Euch ehrlich sagen: Es sieht schlecht für sie aus. Der Brief an Breville, der Schuldschein, die Aussagen aus Blacksoil … Man wird sie für Jahre einsperren. Vielleicht für immer.“
+
+Ashill sieht dich an. ${s.f.ashill_schleier ? '„Ich habe Euch in Blacksoil von der Dame mit dem Schleier erzählt“, sagt sie. „Ihr wisst, was ich weiß.“' : '„Ihr seid nicht hier, um mich zu trösten“, sagt sie. „Was wollt Ihr?“'}`,
+    opts: [
+      { l: '„Sag als Kronzeugin aus. Nenne den Namen. Dann spreche ich vor Gericht für dich.“', roll: { k: 'Überzeugen', dc: 14, adv: s => (s.n.ashill || 0) >= 2, ok: 'c_ok', fail: 'c_no' } },
+      { l: 'Kreel bitten, der Lady den Vorteil einer Kronzeugin zu erklären, dann fragen', roll: { k: 'Überzeugen', dc: 12, ok: 'c_ok', fail: 'c_no' } },
+      { l: 'Sie an das Feld in Blacksoil erinnern, das sie verbrennen wollte (Einschüchtern)', roll: { k: 'Einschüchtern', dc: 15, ok: 'c_ok', fail: 'c_no' } }
+    ]
+  },
+  c_ok: {
+    t: 'Die Kronzeugin', time: s => `Tag ${s.day} · Kerker`,
+    enter: s => on(s, 'ashill_zeugin'),
+    text: s => `Ashill steht auf und streicht ihr fleckiges Kleid glatt, als wäre sie auf einem Ball.
+
+„Isolde Maraven“, sagt sie. „Ratsherrin. Reederin. Sie hat mich bei Orsolan eingeführt, als ich nicht mehr wusste, wie ich meine Schulden bezahlen soll. Sie hat gesagt: Der Uhrmacher kauft roten Staub, und in deinem Tal liegt er unter der Erde. Ihre Kähne haben die Fässer abgeholt, jede Woche.“
+
+Kreel schreibt so schnell, dass die Feder kratzt.
+
+„Ich werde das vor Gericht sagen“, sagt Ashill. „Aber nur, wenn ich das Gericht erlebe.“${s.f.zhent ? ' Sie sieht dich an. „Ihr habt an der Furt gezeigt, dass Ihr Euer Wort haltet. Haltet es noch eine Woche.“' : ''}`,
+    opts: [DONE()]
+  },
+  c_no: {
+    t: 'Zu viel Angst', time: s => `Tag ${s.day} · Kerker`,
+    enter: s => on(s, 'ashill_wartet'),
+    text: `Ashill lacht, kurz und hart. „Ihr wollt, dass ich eine Ratsherrin anklage? Mit welchem Beweis? Mit meinem Wort? Dem Wort einer Frau, die Brot vergiften ließ?“
+
+Sie setzt sich wieder. „Bringt mir einen Grund zu glauben, dass sie fällt. Dann rede ich. Vorher nicht.“
+
+Kreel zuckt hilflos mit den Schultern.`,
+    opts: [DONE()]
+  },
+
+  /* ---------- D: RIELLE ---------- */
+  r1: {
+    t: 'Am Fischölstand', time: s => `Tag ${s.day}, Mittag · Nordkai`,
+    enter: s => on(s, 'lead_r'),
+    text: s => `${s.f.tipp_rielle ? '' : 'Nibbet kratzt sich am Kinn. „Wer weiß in Yartar alles, was im Dunkeln passiert? Die Hand. Rielle.“ Er seufzt. „Sie mag mich nicht mehr besonders.“\n\n'}Der Nordkai stinkt nach Fisch und Teer. Am Fischölstand steht Rielle Sanddorn, eine schmale Frau mit kurzem rotem Haar und einem Messer, mit dem sie Fische ausnimmt, schnell und sauber.
+
+Sie sieht Nibbet. Dann sieht sie dich. „Ohne den Drow, hatte ich gesagt. Damals.“ Sie wirft einen Fischkopf in den Eimer. „Wir sind quitt, Gnom. Was willst du?“
+
+Nibbet erklärt es. Die Zhentarim, der Hinterhalt, die Münze mit dem Anker. Rielle hört zu, ohne aufzuhören zu arbeiten.
+
+„Die Schlangen“, sagt sie dann. „Seit einem Monat machen sie sich in meinem Hafen breit. Sie nehmen Schutzgeld von Leuten, die *mir* Schutzgeld zahlen.“ Sie wischt das Messer an der Schürze ab. „Ich weiß, wo sie schlafen. Und ich habe noch etwas, das euch interessieren könnte. Aber umsonst gibt es bei der Hand nichts.“`,
+    opts: [
+      { l: '„Wir werfen die Zhentarim aus deinem Hafen. Dafür sagst du uns, wo sie sind.“', roll: { k: 'Überzeugen', dc: 12, adv: true, ok: 'r_ok', fail: 'r_no' } },
+      { l: 'Nibbet verhandeln lassen', roll: { who: 'Nibbet', k: 'Täuschen', dc: 13, ok: 'r_ok', fail: 'r_no' } },
+      { l: 'Ihr 100 Goldmünzen auf den Tisch legen', if: s => s.gold >= 100, set: s => { s.gold -= 100; }, to: 'r_ok' }
+    ]
+  },
+  r_ok: {
+    t: 'Lagerhaus Sieben', time: s => `Tag ${s.day}, Mittag · Nordkai`,
+    enter: s => { on(s, 'zhent_ort', 'b_abschrift', 'hand_deal'); if (s.f.schluessel) on(s, 'b_entschluesselt'); },
+    text: s => `Rielle nickt knapp. „Lagerhaus Sieben, am Silberkai. Ein großes Haus mit einem Anker über dem Tor.“ Sie lächelt dünn. „Rate mal, wem es gehört.“
+
+Dann zieht sie ein zusammengerolltes Bündel Papier aus einem Fass mit gesalzenem Hering. Es riecht furchtbar. „Meine Abschrift von Orsolans Messingbuch. Die Baronin hat das Original. Aber Originale brennen manchmal.“
+
+Sie drückt dir die Papiere in die Hand. „Die Schlangen raus aus meinem Hafen, Drow. Dann reden wir wieder.“${s.f.schluessel ? '\n\nZurück im Aal legt Corvin die Abschrift neben Vesnas Schlüssel. Nach einer Stunde tippt er auf eine Zeile: *Die Witwe vom Silberkai – 25.* „Maraven“, sagt er. „Schwarz auf weiß.“' : ''}`,
+    opts: [
+      { l: 'Corvin die Abschrift entschlüsseln lassen', if: s => !s.f.b_entschluesselt, roll: { who: 'Corvin', k: 'Nachforschungen', dc: 15, ok: 'r_entschl', fail: 'r_nicht' } },
+      DONE()
+    ]
+  },
+  r_entschl: {
+    t: 'Die Witwe vom Silberkai', time: s => `Tag ${s.day}, Abend · Gekenterter Aal`,
+    enter: s => on(s, 'b_entschluesselt'),
+    text: `Corvin sitzt bis tief in die Nacht über den stinkenden Papieren. Kerzenwachs tropft auf den Tisch. Dann lacht er plötzlich laut.
+
+„Beinamen! Jede Zeile beginnt mit einem Beinamen. ‚Der Hafenhund‘, das ist Tarr, das wissen wir. Und hier: *Die Witwe vom Silberkai – 25.* Fünfundzwanzig Jahre.“ Er tippt auf das Papier. „Wer wohnt am Silberkai und ist Witwe? Isolde Maraven.“`,
+    opts: [DONE()]
+  },
+  r_nicht: {
+    t: 'Zahlen ohne Sinn', time: s => `Tag ${s.day}, Abend · Gekenterter Aal`,
+    text: `Corvin sitzt bis tief in die Nacht über den stinkenden Papieren. Am Ende wirft er die Feder hin.
+
+„Beinamen und Zahlen. Ich brauche den Schlüssel. Jemand, der das Buch geschrieben hat, könnte ihn mir geben.“`,
+    opts: [DONE()]
+  },
+  r_no: {
+    t: 'Kein Geschäft', time: s => `Tag ${s.day}, Mittag · Nordkai`,
+    enter: s => on(s, 'zhent_ort'),
+    text: `Rielle schüttelt den Kopf. „Versprechen von einem Drow. Nein danke.“ Sie dreht sich zu ihren Fischen.
+
+Auf dem Rückweg zupft Nibbet dich am Ärmel. „Ihr Junge am Fass hat mit dem Fischhändler geredet, als wir kamen. ‚Lagerhaus Sieben‘, hat er gesagt, ‚die Schlangen haben wieder nicht gezahlt.‘“ Er grinst. „Manchmal ist es nützlich, klein zu sein. Niemand achtet auf dich.“`,
+    opts: [DONE()]
+  },
+
+  /* ---------- E: CORVINS GLAS ---------- */
+  g1: {
+    t: 'Was Maelis weiß', time: s => `Tag ${s.day} · Gekenterter Aal, Zimmer zum Fluss`,
+    text: s => `Maelis schließt die Tür hinter dir. Sie setzt sich nicht.
+
+„Ich habe es dir zu lange verschwiegen“, sagt sie. „In der Uhrkammer, als wir die Gläser zerschlagen haben, hat Corvin eines in seinen Mantel gesteckt. Ein volles. Ich habe es gesehen.“ Sie sieht zu Boden. „Ich dachte, er sagt es dir selbst.“${s.f.wissen_altern ? '\n\nDu denkst an Orsolans Worte: *Es sei denn, sie findet noch ein Glas. Ein volles.*' : ''}
+
+Ihr holt Corvin. Er steht in der Tür, sieht Maelis an, dann dich. Dann setzt er sich aufs Bett und zieht das Stundenglas aus dem Mantel. Silbriger Sand, der nach oben rieselt.
+
+„Ich wollte es verstehen“, sagt er. „Vielleicht … für Edda. Ich weiß nicht.“ Er greift in die andere Tasche und legt einen Brief auf den Tisch. „Und das kam gestern. Von einem Diener ohne Wappen.“
+
+> Für das letzte Glas: fünftausend Goldmünzen. Morgen um Mitternacht, an der Treppe unter dem Ankerhaus am Silberkai. Kommt allein.`,
+    opts: [
+      { l: '„Zerbrich es, Corvin. Die Zeit gehört den Leuten im Kaiviertel.“', to: 'g_brechen' },
+      { l: '„Wir benutzen es als Köder. Wer kommt, um es zu kaufen, gehört vor Gericht.“', to: 'g_koeder' },
+      { l: '„Es ist deine Entscheidung, Corvin. Du hast Orsolan verschont. Entscheide auch hier.“', to: 'g_corvin' }
+    ]
+  },
+  g_brechen: {
+    t: 'Funken über dem Fluss', time: s => `Tag ${s.day}, Abend · Ufer am Kaiviertel`,
+    enter: s => on(s, 'glas_entschieden', 'glas_zerbrochen'),
+    text: `Corvin hält das Glas lange in der Hand. Dann gehen alle zusammen hinunter zum Ufer.
+
+Er wirft es auf die Steine. Das Glas zerspringt mit einem hellen Klang. Silberne Funken steigen auf, wie Glühwürmchen, und fliegen über die Dächer des Kaiviertels davon.
+
+„Edda hätte es auch so gemacht“, sagt Corvin. Seine Stimme ist rau. Maelis legt ihm die Hand auf die Schulter.
+
+Irgendwo in der Hochstadt, in einem Haus am Silberkai, wird eine Frau in dieser Nacht nicht schlafen.`,
+    opts: [DONE()]
+  },
+  g_corvin: {
+    t: 'Corvins Wahl', time: s => `Tag ${s.day}, Abend · Gekenterter Aal`,
+    text: `Corvin dreht das Glas in den Händen. Der Sand rieselt nach oben, gegen jede Regel.
+
+„Ich habe Orsolan verschont“, sagt er, „weil ich nicht so werden wollte wie er. Wenn ich dieses Glas behalte, werde ich vielleicht genau das.“
+
+Er sieht dich an. „Aber wenn ich es zerbreche, verlieren wir vielleicht den einzigen Weg, die Person zu fangen, die es haben will.“`,
+    opts: [
+      { l: 'Corvin zerbricht es', to: 'g_brechen' },
+      { l: 'Corvin will es als Köder benutzen', to: 'g_koeder' },
+      { l: 'Corvin behält es vorerst und lässt es nicht mehr aus den Augen', set: s => on(s, 'glas_corvin'), to: 'g_behalten' }
+    ]
+  },
+  g_behalten: {
+    t: 'Unter dem Kopfkissen', time: s => `Tag ${s.day}, Abend · Gekenterter Aal`,
+    text: `Corvin wickelt das Glas in ein Tuch und legt es unter sein Kopfkissen. „Ich schlafe heute nicht“, sagt er.
+
+Maelis sieht dich an. Sie sagt nichts, aber ihr Blick sagt genug.`,
+    opts: [DONE()]
+  },
+  g_koeder: {
+    t: 'Der Köder', time: s => `Tag ${s.day}, Abend · Gekenterter Aal`,
+    enter: s => { on(s, 'glas_entschieden', 'glas_koeder'); s.n.koeder_tag = s.day; },
+    text: `Ihr plant bis spät in den Abend. Corvin geht allein zur Treppe, das Glas im Mantel. Du wartest im Schatten unter der Treppe. Saria liegt mit dem Bogen auf einem Dach, Nibbet versteckt sich hinter Fässern, Brannoc und Bolzen warten an der Gassenecke. Maelis läuft zur Wasserbaron-Halle und holt Feldwebel Brühl mit vier Wachen. Sie verstecken sich in einem Bootsschuppen.
+
+„Wenn jemand das Glas nimmt“, sagt Brühl, „dann sehen das vier Wachen der Stadt. Das zählt vor Gericht.“
+
+Der Brief sagt: *morgen um Mitternacht*. Der Brief kam gestern. Also heute.`,
+    opts: [{ l: 'Mitternacht am Silberkai', to: 'g_nacht' }]
+  },
+  g_nacht: {
+    t: 'Die Treppe unter dem Ankerhaus', time: s => `Tag ${s.day}, Mitternacht · Silberkai`,
+    text: `Der Silberkai ist das reiche Ufer. Weiße Häuser, Laternen, geschnitzte Türen. Das größte Haus trägt einen goldenen Anker über dem Portal. Darunter führt eine steinerne Treppe hinunter zum Wasser.
+
+Corvin steht auf der untersten Stufe. Du drückst dich in den Schatten unter dem Treppenbogen. Wasser schwappt gegen die Steine.
+
+Ein Boot gleitet heran, ohne Laterne. Drei Männer mit Schwertern steigen aus. Dann eine Frau in einem nachtblauen Umhang, tief verschleiert, auf einen Stock gestützt. Ihr Atem geht schwer.
+
+„Das Glas“, sagt sie. Ihre Stimme ist alt, viel älter als noch vor ein paar Tagen.`,
+    opts: [{ l: 'Still bleiben und warten, bis sie das Glas in der Hand hat', roll: { k: 'Heimlichkeit', dc: 14, ok: 'g_zugriff', fail: 'g_entdeckt' } }]
+  },
+  g_zugriff: {
+    t: 'Ein Herzschlag', time: s => `Tag ${s.day}, Mitternacht · Silberkai`,
+    text: `Niemand bemerkt dich. Corvin zieht das Glas aus dem Mantel. Die Frau greift danach mit beiden Händen. Ihr Handschuh rutscht, die Haut darunter ist fleckig und dünn.
+
+Sie hebt das Glas. Sie will es zerbrechen, hier, sofort, an ihrer eigenen Brust.
+
+Jetzt.`,
+    opts: [{ l: 'Aus dem Schatten springen und ihr das Glas aus der Hand schlagen', roll: { k: 'Akrobatik', dc: 13, ok: 'g_gefasst', fail: 'g_zerbricht' } }]
+  },
+  g_entdeckt: {
+    t: 'Ein Schatten zu viel', time: s => `Tag ${s.day}, Mitternacht · Silberkai`,
+    text: `Ein Stein rutscht unter deinem Fuß. Einer der Söldner fährt herum. „Unter der Treppe!“
+
+Die Frau reißt Corvin das Glas aus der Hand. Du springst vor, aber sie ist schneller, als eine alte Frau sein sollte.`,
+    opts: [{ l: 'Ihr nach!', roll: { k: 'Akrobatik', dc: 16, ok: 'g_gefasst', fail: 'g_zerbricht' } }]
+  },
+  g_gefasst: {
+    t: 'Mit dem Glas in der Hand', time: s => `Tag ${s.day}, Mitternacht · Silberkai`,
+    enter: s => { on(s, 'glas_falle', 'maraven_altert', 'maraven_haft'); s.xp += 150; },
+    text: `Deine Handkante trifft ihr Handgelenk. Das Glas fliegt, du fängst es im Fallen, mit der anderen Hand, einen Fingerbreit über den Steinen.
+
+Saria schießt. Ein Söldner schreit und lässt das Schwert fallen. Brannoc und Bolzen kommen aus der Gasse, Brühl und seine Wachen aus dem Bootsschuppen. Die anderen Söldner springen ins Boot und rudern in die Dunkelheit. Einer von ihnen ist groß, mit einer Narbe über dem Auge. Er sieht dich an, bevor er verschwindet.
+
+Die Frau steht auf der Treppe, ohne Stock, ohne Glas. Brühl zieht ihr den Schleier vom Gesicht.
+
+Es ist Isolde Maraven. Ihr Gesicht ist das einer sehr alten Frau, mit tiefen Falten und weißen Haaren. Nur ihre Augen sind noch hart und jung.
+
+„Ihr wisst nicht, mit wem Ihr redet“, zischt sie.
+
+„Doch“, sagt Brühl. „Mit einer Gefangenen der Stadt Yartar.“
+
+Corvin nimmt dir das Glas aus der Hand. Er geht zum Wasser und zerbricht es auf den Stufen. Silberne Funken fliegen über den Fluss zum Kaiviertel.`,
+    opts: [DONE('Zurück in den Aal')]
+  },
+  g_zerbricht: {
+    t: 'Fünfundzwanzig Jahre', time: s => `Tag ${s.day}, Mitternacht · Silberkai`,
+    enter: s => on(s, 'maraven_jung', 'maraven_altert'),
+    text: `Du bist einen Herzschlag zu spät.
+
+Die Frau schlägt das Glas gegen ihre Brust. Es zerspringt. Silbernes Licht hüllt sie ein, und vor deinen Augen strafft sich ihr Rücken, ihre Hände werden glatt, ihr Atem wird leicht.
+
+Sie lacht. Es ist das Lachen einer jungen Frau.
+
+Die Söldner werfen sich zwischen euch. Ein großer Mann mit einer Narbe über dem Auge zieht sie ins Boot. Saria schießt, Brühl brüllt, aber das Boot verschwindet in der Dunkelheit.
+
+Corvin steht auf der Treppe und starrt auf die Scherben. „Das war meine Schuld“, sagt er.
+
+Brühl spuckt ins Wasser. „Ich habe gesehen, was ich gesehen habe. Vier meiner Leute auch. Wer immer sie war: Wir haben es gesehen.“`,
+    opts: [DONE('Zurück in den Aal')]
+  },
+
+  /* ---------- G: ZHENT-UNTERSCHLUPF ---------- */
+  s1: {
+    t: 'Lagerhaus Sieben', time: s => `Tag ${s.day}, Nacht · Silberkai`,
+    enter: s => on(s, 'lead_s'),
+    text: `Lagerhaus Sieben ist ein langer Bau aus Stein am Ende des Silberkais. Über dem Tor hängt ein eiserner Anker. Durch die Ritzen der Fensterläden fällt Licht. Drinnen lachen Männer, Würfel klappern.
+
+Nibbet späht durch ein Astloch. „Fünf, sechs Leute. Waffen an der Wand. Ein Tisch voller Papiere. Und hinten eine Treppe zu einem Büro.“
+
+Saria zeigt auf das Dach. „Oben gibt es eine Luke.“`,
+    opts: [
+      { l: 'Mit Nibbet über das Dach ins Büro schleichen', roll: { k: 'Heimlichkeit', dc: 14, ok: 's_leise', fail: 's_kampf' } },
+      { l: 'Die Tür eintreten und angreifen', to: 's_kampf' },
+      { l: 'Brühl holen und das Lagerhaus im Namen der Stadt durchsuchen', to: 's_bruehl' }
+    ]
+  },
+  s_leise: {
+    t: 'Papiere im Dunkeln', time: s => `Tag ${s.day}, Nacht · Lagerhaus Sieben, Büro`,
+    enter: s => { on(s, 'b_siegel', 'warnung_archiv', 'zhent_geschwaecht'); s.xp += 150; },
+    text: `Du gleitest durch die Dachluke wie ein Schatten, Nibbet hinter dir. Unter euch würfeln die Söldner und streiten. Niemand sieht nach oben.
+
+Im Büro liegen Frachtlisten der Maraven-Reederei, Säckchen mit gestempeltem Silber und ein Brief, gefaltet, mit einem Siegel aus blauem Wachs: **ein Anker**.
+
+> Voss. Die Lady aus Blacksoil ist nicht mehr wichtig. Das Archiv in der Wasserbaron-Halle muss brennen, bevor der Prozess beginnt, und mit ihm das Buch. Der Alte darf nicht sprechen. Ihr bekommt das Doppelte. Keine Fehler mehr. – I.
+
+Nibbet pfeift leise durch die Zähne. „Das ist ein Todesurteil. Für sie.“
+
+Ihr nehmt den Brief und verschwindet, so leise, wie ihr gekommen seid. Am nächsten Morgen findet die Stadtwache das Lagerhaus leer. Die Zhentarim wissen jetzt, dass jemand da war.`,
+    opts: [DONE()]
+  },
+  s_bruehl: {
+    t: 'Im Namen der Stadt', time: s => `Tag ${s.day}, Nacht · Lagerhaus Sieben`,
+    text: `Brühl kommt mit sechs Wachen. Er klopft mit dem Schwertknauf an das Tor. „Stadtwache Yartar! Aufmachen!“
+
+Drinnen wird es still. Dann fliegen die Fensterläden auf, und Armbrustbolzen pfeifen heraus. Ein Wächter fällt.
+
+„So viel zum Namen der Stadt“, knurrt Brannoc und zieht das Schwert.`,
+    opts: [{ l: 'Kämpfen', to: 's_kampf2' }]
+  },
+  s_kampf: {
+    t: 'Kampf im Lagerhaus', time: s => `Tag ${s.day}, Nacht · Lagerhaus Sieben`,
+    text: `Ein Brett knarrt. Ein Würfelbecher fällt. Sechs Köpfe drehen sich zu euch.
+
+„Der Drow!“, ruft einer. „Voss hat gesagt, wenn der Drow kommt …“ Er zieht das Schwert, statt den Satz zu beenden.`,
+    combat: {
+      foeInit: 2,
+      foes: s => [MERC(1), MERC(2), MERC(3), MERC(4), MERC(5), XBOW(1), XBOW(2), ZMAGE('Zhent-Magierin', 40)].map(f => Object.assign(f, { tx: .4 })),
+      win: 's_sieg', lose: 's_lose',
+      after: s => { s.xp += 250; }
+    }
+  },
+  s_kampf2: {
+    t: 'Sturm auf das Lagerhaus', time: s => `Tag ${s.day}, Nacht · Lagerhaus Sieben`,
+    text: `Brühls Wachen rammen das Tor auf. Drinnen warten die Zhentarim.`,
+    combat: {
+      foeInit: 2,
+      allies: s => ['Brannoc', 'Saria', 'Corvin', 'Maelis', 'Nibbet', 'Bolzen', 'Asche', 'Wachen'],
+      foes: s => [MERC(1), MERC(2), MERC(3), MERC(4), MERC(5), MERC(6), XBOW(1), XBOW(2), ZMAGE('Zhent-Magierin', 40)].map(f => Object.assign(f, { tx: .4 })),
+      win: 's_sieg', lose: 's_lose',
+      after: s => { s.xp += 250; on(s, 'bruehl_lager'); }
+    }
+  },
+  s_sieg: {
+    t: 'Der Brief mit dem Anker', time: s => `Tag ${s.day}, Nacht · Lagerhaus Sieben`,
+    enter: s => on(s, 'b_siegel', 'warnung_archiv', 'zhent_geschwaecht', 'hand_hilft'),
+    text: `Der letzte Söldner wirft das Schwert weg und hebt die Hände. Kalder Voss ist nicht hier. „Der Hauptmann ist in der Stadt“, keucht ein Gefangener. „Er sagt nie, wo.“
+
+Im Büro oben findet Nibbet Frachtlisten der Maraven-Reederei, Säckchen mit gestempeltem Silber und einen Brief mit einem Siegel aus blauem Wachs: **ein Anker**.
+
+> Voss. Die Lady aus Blacksoil ist nicht mehr wichtig. Das Archiv in der Wasserbaron-Halle muss brennen, bevor der Prozess beginnt, und mit ihm das Buch. Der Alte darf nicht sprechen. Ihr bekommt das Doppelte. Keine Fehler mehr. – I.
+
+„I. wie Isolde“, sagt Corvin.
+
+Am nächsten Morgen liegt vor der Tür des Aals ein Fisch, sauber ausgenommen, mit einem Zettel: *Gut gemacht. – R.*`,
+    opts: [DONE()]
+  },
+  s_lose: {
+    t: 'Rückzug', time: s => `Tag ${s.day}, Nacht · Silberkai`,
+    enter: s => on(s, 'zhent_geschwaecht'),
+    text: `Du kommst in einer Gasse zu dir, Maelis über dir, Brannoc keucht neben dir. „Wir haben dich rausgezogen“, sagt er. „Sie sind über den Fluss geflohen. Das Lagerhaus brennt.“
+
+Hinter euch lodern Flammen aus den Fenstern von Lagerhaus Sieben. Alle Papiere, alles Silber: Asche.
+
+Aber die Zhentarim sind weniger geworden.`,
+    opts: [DONE()]
+  },
+
+  /* ================= NÄCHTE ================= */
+  n_ruhig: {
+    t: 'Die Nacht', time: s => `Tag ${s.day}, Nacht · Gekenterter Aal`,
+    text: s => [
+      'Die Nacht ist ruhig. Asche liegt vor deiner Tür. Unten im Schankraum singt Brannoc ein Söldnerlied, falsch, aber laut.',
+      'Du sitzt am Fenster und siehst zu, wie der Mond über dem Fluss wächst. Irgendwo bellt ein Hund. Die Gezeitenuhr bleibt still.',
+      'Es regnet. Nibbet und Saria spielen Karten, und Nibbet gewinnt jedes Mal. Saria behauptet, er schummelt. Er behauptet, Gnome schummeln nie. Beide lachen.',
+      'In deiner Trance siehst du das Kloster der Stillen Berge. Bruder Halvard steht im Obstgarten und sagt etwas, das du nicht verstehst. Dann wirst du wach, und es ist Morgen.'
+    ][s.day % 4],
+    opts: [{ l: 'Der nächste Morgen', to: 'morgen' }]
+  },
+  n_gift: {
+    t: 'Wein um Mitternacht', time: s => `Tag ${s.day}, Mitternacht · Gekenterter Aal`,
+    enter: s => on(s, 'gift_done'),
+    text: s => `Jemand hämmert an deine Tür. ${s.f.ashill_tot ? 'Es ist ein junger Wachmann aus der Halle, außer Atem.' : 'Es ist Hrolf, außer Atem, die Axt in der Hand.'}
+
+„Im Kerker“, keucht er. „Eine Schwester des Ilmater ist gekommen. Wenna Strick hat sie reingelassen, mit einem Korb voll Brot und Wein für die Gefangenen. Um Mitternacht! Welche Priesterin kommt um Mitternacht?“
+
+Maelis ist schon im Flur, das Haar offen. „Ilmater-Priester tragen keine Waffen“, sagt sie. „Aber sie hatte eine Begleitung, sagst du?“
+
+„Drei Träger. Große Kerle. Und wer weiß, wer noch draußen wartet.“`,
+    opts: [
+      { l: 'Sofort loslaufen, nur mit Nibbet und Asche', to: 'n_gift_schnell' },
+      { l: 'Alle wecken und gemeinsam gehen', to: 'n_gift_spaet' }
+    ]
+  },
+  n_gift_schnell: {
+    t: 'Die falsche Schwester', time: s => `Tag ${s.day + 1}, ~00:10 · Kerker unter der Wasserbaron-Halle`,
+    text: s => `Du rennst über die nassen Dächer, Nibbet keuchend hinter dir, Asche unten auf der Straße. In sechs Minuten seid ihr an der Halle.
+
+Im Kerker brennt nur eine Fackel. Wenna Strick schläft auf ihrem Stuhl, zu tief, mit offenem Mund. Ein umgekippter Becher liegt neben ihr.
+
+Vor Orsolans Zelle kniet eine Frau im grauen Habit des Ilmater. Sie hält ihm einen Becher durch das Gitter. Orsolan greift mit zitternden Händen danach.
+
+„Trink, alter Mann“, sagt sie sanft. „Es ist gegen die Schmerzen.“
+
+Hinter ihr stehen drei Männer mit Schwertern unter den Mänteln. Sie drehen sich zu dir um.`,
+    opts: [{ l: 'Angreifen, bevor er trinkt!', to: 'n_gift_k1' }]
+  },
+  n_gift_k1: {
+    t: 'Kampf im Kerker', time: s => `Tag ${s.day + 1}, ~00:10 · Kerker`,
+    text: `Du schlägst Orsolan den Becher aus der Hand. Der Wein spritzt über den Boden und zischt auf den Steinen.
+
+Die Frau im grauen Habit springt zurück und zieht zwei Dolche. Ihre Klingen glänzen feucht.
+
+*Ziel: Besiege Lyss, die Giftmischerin, und ihre Begleiter.*`,
+    combat: {
+      foeInit: 4,
+      allies: s => ['Nibbet', 'Asche'].concat(s.f.ashill_tot ? [] : ['Hrolf']),
+      foes: s => [
+        { n: 'Lyss, die Giftmischerin', hp: 55, ac: 15, dex: 4, con: 2, tx: .7, flee: .2, at: [{ n: 'Vergifteter Dolch', b: 7, d: '1d4+4', t: 'Stich', x: 2, fx: (s, C) => { const r = YB.rnd(20) + 3; if (r < 14) { const d = YB.roll('2d6'); s.hp = Math.max(0, s.hp - d.t); C.lines.push(`Gift! KON-RW SG 14: ${r} → misslungen, ${d.t} Giftschaden → ${s.hp}/${s.hpMax} TP`); if (s.hp === 0 && C.phase !== 'down') { C.phase = 'down'; C.lines.push('<b class="no">Xaelith geht zu Boden – bewusstlos!</b>'); } } else C.lines.push(`Gift! KON-RW SG 14: ${r} → widerstanden`); } }] },
+        Object.assign(MERC(1), { tx: .45 }), Object.assign(MERC(2), { tx: .45 }), Object.assign(MERC(3), { tx: .45 })
+      ],
+      win: 'n_gift_sieg', lose: 'n_gift_lose',
+      after: (s, C) => { s.xp += 200; if (C.foes[0].st.fled) on(s, 'lyss_floh'); }
+    }
+  },
+  n_gift_spaet: {
+    t: 'Zu spät?', time: s => `Tag ${s.day + 1}, ~00:25 · Kerker unter der Wasserbaron-Halle`,
+    text: `Es dauert, bis alle wach und bewaffnet sind. Brannoc sucht seinen zweiten Stiefel. Dann rennt ihr durch die Gassen.
+
+Im Kerker brennt nur eine Fackel. Wenna Strick schläft auf ihrem Stuhl, mit offenem Mund. Ein umgekippter Becher liegt neben ihr.
+
+Eine Frau im grauen Habit geht gerade die Reihe der Zellen entlang, einen Krug in der Hand. Vor Orsolans Zelle liegt ein leerer Becher. Der alte Mann liegt auf dem Boden und atmet flach und rasselnd.
+
+„Schwester“, sagt Maelis kalt. „Ilmater teilt Schmerz. Er bringt ihn nicht.“
+
+Die Frau lässt den Krug fallen und zieht zwei feuchte Dolche. Fünf Männer kommen aus dem Schatten der Treppe, einer mit einer Armbrust.`,
+    combat: {
+      foeInit: 4,
+      foes: s => [
+        { n: 'Lyss, die Giftmischerin', hp: 55, ac: 15, dex: 4, con: 2, tx: .6, flee: .2, at: [{ n: 'Vergifteter Dolch', b: 7, d: '1d4+4', t: 'Stich', x: 2 }] },
+        MERC(1), MERC(2), MERC(3), MERC(4), XBOW(1)
+      ],
+      win: 'n_gift_orsolan', lose: 'n_gift_lose',
+      after: (s, C) => { s.xp += 200; if (C.foes[0].st.fled) on(s, 'lyss_floh'); }
+    }
+  },
+  n_gift_orsolan: {
+    t: 'Gift', time: s => `Tag ${s.day + 1}, ~00:40 · Kerker`,
+    text: s => `${s.f.lyss_floh ? 'Die Giftmischerin ist entkommen, die Treppe hinauf in die Nacht.' : 'Die Giftmischerin liegt gefesselt am Boden.'} Maelis ist schon bei Orsolan. Sie dreht ihn auf die Seite, riecht an dem Becher, flucht leise in einer Sprache, die du nicht kennst.
+
+„Schwarzer Lotus, glaube ich. Er ist alt. Sein Herz ist schwach.“ Sie legt beide Hände auf seine Brust.`,
+    opts: [{ l: 'Maelis kämpft um Orsolans Leben', roll: { who: 'Maelis', k: 'Heilkunde', dc: 15, ok: 'n_gift_gerettet', fail: 'n_gift_tot' } }]
+  },
+  n_gift_gerettet: {
+    t: 'Noch nicht', time: s => `Tag ${s.day + 1}, ~01:00 · Kerker`,
+    text: `Silbernes Licht fließt aus Maelis' Händen. Orsolan hustet, spuckt, ringt nach Luft. Dann öffnet er die Augen.
+
+„Noch nicht“, flüstert er. „Ich habe … noch etwas zu sagen.“
+
+Wenna Strick wacht auf, sieht die Leichen und die Fesseln und wird bleich. „Bei allen Göttern. Sie hat mir Wein gegeben. Für die Nachtwache.“ Von jetzt an, schwört sie, kommt niemand mehr in den Kerker, der nicht den Siegelring der Baronin trägt.`,
+    opts: [{ l: 'Zurück in den Aal. Der Morgen kommt bald.', to: 'morgen_nach_gift' }]
+  },
+  n_gift_tot: {
+    t: 'Die letzte Stunde', time: s => `Tag ${s.day + 1}, ~01:00 · Kerker`,
+    enter: s => on(s, 'orsolan_tot'),
+    text: `Maelis betet, bis ihr Licht flackert. Orsolan greift nach deiner Hand. Seine Finger sind kalt wie Glas.
+
+„Liane“, flüstert er. „Es ist … vorwärts. Die Zeit läuft vorwärts.“
+
+Dann wird er still.
+
+Corvin steht in der Tür der Zelle. Er sagt lange nichts. Dann: „Er sollte vor Gericht. Nicht so.“
+
+Was Orsolan wusste, nimmt er mit. Vor Gericht wird er nicht mehr sprechen.`,
+    opts: [{ l: 'Zurück in den Aal. Der Morgen kommt bald.', to: 'morgen_nach_gift' }]
+  },
+  n_gift_sieg: {
+    t: 'Verschütteter Wein', time: s => `Tag ${s.day + 1}, ~00:30 · Kerker`,
+    text: s => `${s.f.lyss_floh ? 'Die Giftmischerin springt über die Treppe davon, schneller als eine Katze. Weg.' : 'Die Giftmischerin liegt gefesselt am Boden und spuckt dir vor die Füße. „Ich sage nichts.“ In ihrem Korb findet Nibbet ein Säckchen Silber. Jede Münze trägt einen Anker.'}
+
+Orsolan sitzt auf seiner Pritsche und sieht auf die zischende Pfütze am Boden. „Sie will mich wirklich tot sehen“, sagt er leise. Es klingt beinahe zufrieden. „Dann bin ich noch wichtig.“
+
+Wenna Strick wacht auf, sieht die Bewusstlosen und wird bleich. „Sie hat mir Wein gegeben. Für die Nachtwache.“ Von jetzt an, schwört sie, kommt niemand mehr in den Kerker, der nicht den Siegelring der Baronin trägt.`,
+    opts: [{ l: 'Zurück in den Aal. Der Morgen kommt bald.', to: 'morgen_nach_gift' }]
+  },
+  n_gift_lose: {
+    t: 'Dunkelheit im Kerker', time: s => `Tag ${s.day + 1}, ~01:00 · Kerker`,
+    enter: s => on(s, 'orsolan_tot'),
+    text: `Als du zu dir kommst, kniet Maelis über dir. Die Fackel ist fast heruntergebrannt.
+
+„Sie sind weg“, sagt sie. „Und Orsolan …“ Sie schüttelt den Kopf.
+
+Der alte Mann liegt in seiner Zelle, den Becher noch in der Hand. Sein Gesicht ist ruhig.
+
+Was Orsolan wusste, nimmt er mit. Vor Gericht wird er nicht mehr sprechen.`,
+    opts: [{ l: 'Zurück in den Aal', to: 'morgen_nach_gift' }]
+  },
+  morgen_nach_gift: {
+    t: 'Ein kurzer Schlaf', time: s => `Tag ${s.day + 1}, früher Morgen · Gekenterter Aal`,
+    text: `Du gehst für ein paar Stunden in Trance. Es reicht nicht ganz, aber es reicht.`,
+    opts: [{ l: 'Der Morgen', to: 'morgen' }]
+  },
+  n_glas: {
+    t: 'Ein Ticken im Flur', time: 'Tag 26, Nacht · Gekenterter Aal',
+    enter: s => on(s, 'glas_nacht'),
+    text: s => `In der dritten Stunde nach Mitternacht hörst du etwas. Kein Ticken diesmal. Ein Kratzen. Jemand macht sich am Fenster ${s.f.glas_corvin ? 'von Corvins Zimmer' : 'des Nebenzimmers'} zu schaffen.
+
+${s.f.glas_corvin ? 'Corvin wollte nicht schlafen. Aber er ist doch eingeschlafen, den Kopf auf dem Tisch.' : 'Corvin schläft. Unter seinem Kopfkissen liegt etwas, von dem du nichts weißt.'}`,
+    opts: [{ l: 'Lauschen, aufspringen, nachsehen', roll: { k: 'Wahrnehmung', dc: 14, ok: 'n_glas_ok', fail: 'n_glas_weg' } }]
+  },
+  n_glas_ok: {
+    t: 'Ein Dieb am Fenster', time: 'Tag 26, Nacht · Gekenterter Aal',
+    enter: s => on(s, 'glas_entschieden', 'glas_zerbrochen'),
+    text: s => `Du bist in Corvins Zimmer, bevor das Fenster ganz offen ist. Ein dünner Junge hängt am Rahmen, ein Messer zwischen den Zähnen. Als er dich sieht, lässt er los und fällt zwei Stockwerke tief in einen Haufen Netze. Er rennt davon.
+
+Corvin ist wach. Er greift unter sein Kopfkissen und zieht ein Stundenglas hervor. Silbriger Sand, der nach oben rieselt.
+
+${s.f.glas_corvin ? '„Sie wussten, wo es ist“, sagt er.' : '„Ich hätte es dir sagen sollen“, sagt er. „Ich habe es in der Uhrkammer eingesteckt.“'} Er sieht das Glas lange an. „Es bringt nur Unglück.“
+
+Am Morgen gehen alle zusammen zum Ufer. Corvin zerbricht das Glas auf den Steinen. Silberne Funken fliegen über das Kaiviertel.`,
+    opts: [{ l: 'Der nächste Morgen', to: 'morgen' }]
+  },
+  n_glas_weg: {
+    t: 'Gestohlen', time: 'Tag 26, Nacht · Gekenterter Aal',
+    enter: s => on(s, 'glas_entschieden', 'glas_gestohlen', 'maraven_jung'),
+    text: s => `Als du in Corvins Zimmer kommst, steht das Fenster offen und der Vorhang weht. Corvin sitzt im Bett und tastet unter seinem Kopfkissen. Dann wird er ganz still.
+
+„Weg“, sagt er.
+
+${s.f.glas_corvin ? '' : 'Er erzählt dir alles: Er hat in der Uhrkammer ein Stundenglas eingesteckt. Ein volles. '}Unten in der Gasse siehst du nur noch einen Schatten, der um die Ecke verschwindet.
+
+Maelis steht in der Tür. „Irgendwo in der Stadt“, sagt sie leise, „wird heute Nacht jemand fünfundzwanzig Jahre jünger.“`,
+    opts: [{ l: 'Der nächste Morgen', to: 'morgen' }]
+  }
+});
+
+/* ================= TAG 28: DIE ANHÖRUNG ================= */
+const marDesc = s => s.f.glas_falle ? 'Isolde Maraven sitzt zwischen zwei Wachen, ohne Schleier. Ihr Gesicht ist das einer sehr alten Frau, ihre Hände zittern. Nur ihre Augen sind hart und kalt.' :
+  s.f.maraven_jung ? 'Isolde Maraven sitzt neben ihm, ohne Schleier und ohne Handschuhe. Sie sieht aus wie eine Frau von fünfzig Jahren, schön und gesund. Sie lächelt dich an.' :
+  s.f.glas_zerbrochen ? 'Isolde Maraven sitzt neben ihm, tief verschleiert, auf einen Stock gestützt. Sie atmet schwer. Wenn sie sich bewegt, hörst du ihre Knochen knacken.' :
+  'Isolde Maraven sitzt neben ihm, verschleiert, in grauen Handschuhen. Sie sitzt sehr still.';
+
+add({
+  h1: {
+    t: 'Die Anhörung', time: 'Tag 28, ~10:00 · Wasserbaron-Halle, Ratssaal', day: 28,
+    text: s => `Der Ratssaal ist voll. Auf den Bänken sitzen Ratsleute, Händler aus der Hochstadt, und hinten, an der Tür, Leute aus dem Kaiviertel. Du erkennst Hanne, Jory den Flößer, Mutter Ossa mit verschränkten Armen.
+
+Meister Pellam Rusk steht in der Mitte des Saals. ${marDesc(s)}
+
+„Euer Gnaden, ehrenwerter Rat“, beginnt Rusk. „Ich frage nur eines: Kann ein Drow vor einem Gericht von Yartar Zeuge sein? Drow verehren die Spinnenkönigin. Sie leben von Lüge und Verrat. Das ist keine Meinung, das steht in jedem Buch.“
+
+Er zieht ein Papier aus dem Ärmel. „Und dieser Drow im Besonderen: In einem Dorf namens Graymoor hat er einen gefesselten Mann getötet. Vor allen Leuten. Ohne Gericht. Einen Priester.“
+
+Gemurmel im Saal. Jemand ruft: „Mörder!“
+
+Die Baronin sieht dich an. „Xaelith Vel'Korran. Wollt Ihr etwas dazu sagen? Oder jemanden rufen, der für Euch spricht?“`,
+    opts: [
+      { l: 'Feldwebel Brühl rufen. Er war an der Weidenfurt dabei.', set: s => on(s, 'zeuge_bruehl'), to: 'h2' },
+      { l: 'Mutter Ossa rufen. Eine Zwergin, die Drow nicht mag.', set: s => on(s, 'zeuge_ossa'), to: 'h2' },
+      { l: 'Selbst sprechen. Über Graymoor, ehrlich.', to: 'h2' }
+    ]
+  },
+  h2: {
+    t: s => s.f.zeuge_bruehl ? 'Brühl spricht' : s.f.zeuge_ossa ? 'Mutter Ossa spricht' : 'Die Wahrheit über Graymoor', time: 'Tag 28, ~10:20 · Ratssaal',
+    text: s => s.f.zeuge_bruehl ? `Oskar Brühl stellt sich hin, den Helm unter dem Arm, rot im Gesicht.
+
+„Ich hab den Drow am Südtor eingeschrieben“, sagt er. „Ich hab ihm nicht getraut. Ich trau keinem, der durch mein Tor kommt. Aber an der Weidenfurt hat er sich vor den Wagen einer Frau gestellt, die er nicht mal mag, weil er es ihr versprochen hatte. Ich hab in meinem Leben viele Männer gesehen, die ihr Wort brechen. Er gehört nicht dazu.“
+
+Er setzt sich wieder. Seine Ohren sind rot. Jetzt liegt es an dir.` : s.f.zeuge_ossa ? `Mutter Ossa stapft nach vorne, klein und breit wie ein Fass. Sie sieht Rusk an, als wäre er ein Fleck auf ihrem Tresen.
+
+„Mein Großvater hat gegen Drow gekämpft“, sagt sie. „Im Unterreich. Er hat mir als Kind gesagt: Trau keinem Drow. Und ich hab keinem getraut.“ Sie zeigt mit dem Daumen auf dich. „Der hier hat bei mir gegessen, geschlafen und bezahlt. Er hat das Graufieber aus meinem Viertel geholt. Drei Stammgäste hab ich dieses Jahr begraben. Seit er da ist, keinen mehr.“ Sie schnaubt. „Mein Großvater kann mich mal.“
+
+Gelächter im hinteren Teil des Saals. Jetzt liegt es an dir.` : `Alle Augen sind auf dich gerichtet. Du stehst auf.`,
+    de: 'Was sagt Xaelith dem Rat über Graymoor und den Tod von Pater Daragor? (zwei oder drei Sätze)',
+    opts: [
+      { l: 'Ruhig erzählen: Daragor war ein Werwolf, er hat Menschen getötet, und du hast die Last getragen, damit das Dorf es nicht muss', roll: { k: 'Überzeugen', dc: 14, adv: s => !!(s.f.zeuge_bruehl || s.f.zeuge_ossa), ok: 'h2_ok', fail: 'h2_no' } },
+      { l: 'Von Bruder Halvard und dem Kloster der Stillen Berge erzählen: woher du kommst und warum du gegangen bist', roll: { k: 'Überzeugen', dc: 15, adv: true, ok: 'h2_ok', fail: 'h2_no' } },
+      { l: 'Rusk direkt ansehen und fragen, wer seine Rechnung bezahlt', roll: { k: 'Einschüchtern', dc: 15, adv: s => !!s.f.b_siegel, ok: 'h2_ok', fail: 'h2_no' } }
+    ]
+  },
+  h2_ok: {
+    t: 'Der Rat stimmt ab', time: 'Tag 28, ~11:00 · Ratssaal',
+    enter: s => on(s, 'x_glaubwuerdig'),
+    text: `Als du fertig bist, ist es still im Saal. Ganz hinten fängt jemand an zu klatschen. Es ist Jory, der Flößer. Dann Hanne. Dann das halbe Kaiviertel.
+
+Die Baronin lässt abstimmen. Neun Hände für dich, drei dagegen.
+
+„Xaelith Vel'Korran wird als Zeuge gehört“, sagt die Baronin. „Ohne Vorbehalt.“
+
+Rusk verbeugt sich, glatt wie immer. Aber seine Finger knüllen das Papier in seiner Hand zusammen.`,
+    opts: [{ l: 'Weiter', to: 'h3' }]
+  },
+  h2_no: {
+    t: 'Mit Vorbehalt', time: 'Tag 28, ~11:00 · Ratssaal',
+    text: `Du sprichst, aber die Worte kommen nicht so an, wie du willst. Rusk unterbricht dich zweimal, höflich und tödlich. Im Saal wird gemurmelt.
+
+Die Baronin lässt abstimmen. Sieben Hände für dich, fünf dagegen.
+
+„Xaelith Vel'Korran wird als Zeuge gehört“, sagt die Baronin. Rusk hebt einen Finger. „Mit Vorbehalt, Euer Gnaden. Das Gericht möge sein Wort mit Vorsicht wiegen.“
+
+Die Baronin seufzt. „Mit Vorbehalt.“`,
+    opts: [{ l: 'Weiter', to: 'h3' }]
+  },
+  h3: {
+    t: 'Nach der Anhörung', time: 'Tag 28, ~11:30 · Ratssaal',
+    text: s => `Die Leute strömen aus dem Saal. ${s.f.glas_falle ? 'Maraven wird von zwei Wachen hinausgeführt. Sie sieht dich nicht an.' : s.f.maraven_jung ? 'Maraven geht an dir vorbei, leicht und aufrecht. „Ein schöner Vortrag“, sagt sie leise. „Schade, dass Worte so schnell verbrennen.“' : 'Maraven steht langsam auf. Rusk reicht ihr den Arm.'}`,
+    opts: [
+      { l: 'Maraven genau ansehen, als sie an dir vorbeigeht', if: s => !s.f.glas_falle && !s.f.maraven_jung && !s.f.maraven_altert, roll: { k: 'Wahrnehmung', dc: s => s.f.glas_zerbrochen ? 8 : 13, adv: s => !!(s.f.maraven_hint || s.f.wissen_altern), ok: 'h3_alt', fail: 'h3_nichts' } },
+      DONE()
+    ]
+  },
+  h3_alt: {
+    t: 'Sie altert', time: 'Tag 28, ~11:30 · Ratssaal',
+    enter: s => on(s, 'maraven_altert'),
+    text: s => `Als Maraven an dir vorbeigeht, stolpert sie an der Schwelle. Rusk fängt sie auf, aber der Schleier verrutscht.
+
+Für einen Augenblick siehst du ihr Gesicht. Falten, tief wie Ackerfurchen. Weißes Haar. Fleckige Haut. Eine Greisin. ${s.f.maraven_hint ? 'Vor fünf Tagen war nur der Haaransatz weiß.' : ''}
+
+Nicht nur du hast es gesehen. Die Baronin steht in der Tür. Ihre Augen werden schmal.
+
+Maraven zieht den Schleier zurecht und geht schneller.`,
+    opts: [DONE()]
+  },
+  h3_nichts: {
+    t: 'Ein Schleier', time: 'Tag 28, ~11:30 · Ratssaal',
+    text: `Maraven geht an dir vorbei, Rusk an ihrer Seite. Der Schleier verrät nichts. Nur ihr Atem geht schwer, wie nach einer langen Treppe.`,
+    opts: [DONE()]
+  },
+
+  /* ================= NACHT 29: DAS ARCHIV BRENNT ================= */
+  f1: {
+    t: s => s.f.warnung_archiv ? 'Die Falle im Archiv' : 'Feuer in der Halle', time: 'Tag 29, Mitternacht · Wasserbaron-Halle', day: 29,
+    text: s => s.f.warnung_archiv ? `Ihr wisst, was kommt. Der Brief mit dem Anker hat es verraten: *Das Archiv muss brennen, bevor der Prozess beginnt.*
+
+Die Baronin hat das Messingbuch nicht weggebracht. „Wenn sie kommen, sollen sie es finden“, hat sie gesagt. „Und euch.“
+
+Ihr wartet im Dunkeln zwischen den Regalen des Archivs. Brühl und seine Wachen stehen im Gang. Es riecht nach altem Papier und Lampenöl.
+
+Um Mitternacht klirrt ein Fenster. Gestalten klettern herein, Fackeln in den Händen. Vorne ein großer Mann mit einer Narbe über dem Auge und einem Langschwert: **Kalder Voss**.
+
+„Verbrennt alles“, sagt er. Dann sieht er deine Augen im Dunkeln leuchten.
+
+*Ziel: Besiege Kalder Voss. Lass das Archiv nicht abbrennen: Bei 6 Feuer verbrennt das Messingbuch, wenn du es nicht vorher rettest. Dein Zauberstab des Wasserstrahls löscht Flammen.*` : `Glocken. Mitten in der Nacht läuten die Glocken der Wasserbaron-Halle Sturm.
+
+Du bist als Erster auf der Straße. Über der Halle steht eine rote Glut am Himmel. Aus den Fenstern des Archivs schlagen Flammen.
+
+Ihr rennt durch das offene Tor. Im Gang liegen zwei bewusstlose Wachen. Im Archiv werfen Männer Fackeln in die Regale, und mitten darin steht ein großer Mann mit einer Narbe über dem Auge und einem Langschwert: **Kalder Voss**.
+
+„Der Drow“, sagt er, fast erfreut. „Endlich.“
+
+*Ziel: Besiege Kalder Voss. Lass das Archiv nicht abbrennen: Bei 6 Feuer verbrennt das Messingbuch, wenn du es nicht vorher rettest. Dein Zauberstab des Wasserstrahls löscht Flammen.*`,
+    combat: {
+      foeInit: 3,
+      surprise: false,
+      allies: s => ['Brannoc', 'Saria', 'Corvin', 'Maelis', 'Nibbet', 'Bolzen', 'Asche'].concat(s.f.warnung_archiv ? ['Wachen'] : []),
+      foes: s => [
+        { n: 'Kalder Voss', boss: 1, hp: 90, ac: 17, dex: 3, con: 3, tx: .6, at: [{ n: 'Langschwert', b: 7, d: '1d8+4', t: 'Hieb', x: 2 }, { n: 'Schildstoß', save: 'STR', dc: 14, d: '2d6', t: 'Wucht', recharge: 5 }] },
+        ZMAGE('Zhent-Kriegsmagier', 40),
+        MERC(1), MERC(2), MERC(3)
+      ].concat(s.f.zhent_geschwaecht ? [] : [MERC(4), XBOW(1)]),
+      lair: (s, C, a) => {
+        if (C.special.feuer === undefined) { C.special.feuer = s.f.warnung_archiv ? 0 : 2; return; }
+        if (C.special.buch || C.special.verbrannt) { if (C.special.feuer < 6) C.special.feuer++; } else C.special.feuer++;
+        if (C.special.feuer >= 6 && !C.special.buch && !C.special.verbrannt) { C.special.verbrannt = 1; a.cLog('<b class="no">Das Regal mit dem Messingbuch stürzt in die Flammen. Orsolans Buch ist verbrannt.</b>'); }
+        a.cLog(`<div class="timer">Feuer im Archiv: <b>${C.special.feuer} von 6</b>. ${C.special.feuer >= 4 ? 'Rauch brennt in den Augen, die Hitze ist kaum auszuhalten.' : C.special.feuer >= 2 ? 'Flammen kriechen die Regale hinauf.' : 'Noch glimmt nur das Papier am Boden.'}</div>`);
+        if (C.special.feuer >= 4 && s.hp > 0) { const d = a.roll('1d6'); a.cLog(`Die Hitze trifft dich: 1W6 [${d.d[0]}] Feuer.`); a.xHit(d.t, 'Feuer', null, false); }
+      },
+      status: (s, C) => `Feuer: <b>${C.special.feuer ?? (s.f.warnung_archiv ? 0 : 2)}/6</b> · Messingbuch: ${C.special.buch ? 'gerettet' : C.special.verbrannt ? 'verbrannt' : 'im Regal'}`,
+      actions: [
+        { l: 'Zauberstab auf die Flammen richten: Feuer −3 (1 Ladung)', if: (s, C) => s.wand > 0 && (C.special.feuer || 0) > 0, use: (s, C, a) => { s.wand--; C.special.feuer = Math.max(0, C.special.feuer - 3); a.cLog(`<b>Xaelith</b> richtet den Zauberstab auf die Regale. Ein Wasserstrahl zischt in die Flammen, Dampf füllt den Raum. Feuer jetzt ${C.special.feuer}/6 (noch ${s.wand} Ladungen).`); } },
+        { l: 'Das Messingbuch aus dem brennenden Regal holen (Akrobatik SG 13)', if: (s, C) => !C.special.buch && !C.special.verbrannt, use: (s, C, a) => { const r = a.check({ k: 'Akrobatik', dc: 13 }); a.cLog('<b>Xaelith</b> springt zwischen die Regale:<br>' + r.html); if (r.ok) { C.special.buch = 1; a.cLog('Du reißt das Messingbuch aus dem Regal und drückst es an die Brust. Das Messing ist heiß, aber das Buch ist heil.'); } else { const d = a.roll('2d6'); a.cLog(`Ein brennendes Brett fällt auf dich: 2W6 [${d.d.join(', ')}] = ${d.t} Feuer.`); a.xHit(d.t, 'Feuer', null, false); } } }
+      ],
+      winIf: (s, C) => C.foes[0].cur === 0,
+      win: 'f_sieg', lose: 'f_lose',
+      after: (s, C) => { s.xp += 500; if (C.special.verbrannt) on(s, 'buch_verbrannt'); else on(s, 'buch_gerettet'); }
+    }
+  },
+  f_sieg: {
+    t: 'Asche und Messing', time: 'Tag 30, ~01:00 · Wasserbaron-Halle', day: 29,
+    enter: s => on(s, 'voss_gefangen', 'b_siegel'),
+    text: s => `Kalder Voss geht in die Knie. Sein Schwert klirrt auf den Steinboden. Als die anderen Söldner das sehen, werfen sie die Waffen weg.
+
+Die Wachen bilden eine Kette mit Eimern vom Brunnen, Corvin murmelt Zauber, und Stück für Stück wird das Feuer kleiner. ${s.f.buch_verbrannt ? 'Aber das Regal mit dem Messingbuch ist nur noch Glut. Das Original ist verloren.' : 'Das Messingbuch liegt auf dem Tisch der Baronin, ein wenig angesengt, aber heil.'}
+
+Voss sitzt gefesselt an der Wand und spuckt Blut. „Zhentarim reden nicht“, sagt er.
+
+„Musst du nicht“, sagt Nibbet und hält einen Brief hoch, den er aus Voss' Mantel gezogen hat. Blaues Wachs, ein Anker. Die letzte Anweisung: *Heute Nacht. Alles muss brennen. – I.*
+
+Die Baronin kommt im Nachthemd und mit einem Schwert in der Hand. Sie sieht den Brief, das Buch und dich. „Schlaft ein paar Stunden“, sagt sie. „Wir sehen uns vor Gericht.“`,
+    opts: [{ l: 'Ein paar Stunden Ruhe', to: 'morgen' }]
+  },
+  f_lose: {
+    t: 'Rauch', time: 'Tag 30, ~01:00 · Wasserbaron-Halle', day: 29,
+    text: s => `Du kommst auf der Straße zu dir, hustend, mit Ruß im Gesicht. Maelis hat dich herausgezogen. Brannoc liegt neben dir und flucht.
+
+Kalder Voss ist entkommen, mit den Söldnern, die noch laufen konnten. Die Wachen haben das Feuer am Ende gelöscht. ${s.f.buch_verbrannt ? 'Aber vom Archiv ist nur Asche übrig. Das Messingbuch ist verbrannt.' : 'Das Messingbuch hast du gerettet. Es liegt angesengt, aber heil, auf dem Tisch der Baronin.'}
+
+In ein paar Stunden beginnt der Prozess.`,
+    opts: [{ l: 'Ein paar Stunden Ruhe', to: 'morgen' }]
+  },
+
+  /* ================= TAG 30: DER PROZESS ================= */
+  p1: {
+    t: 'Das Gericht von Yartar', time: 'Tag 30, ~09:00 · Wasserbaron-Halle, Gerichtssaal', day: 30,
+    text: s => `Der große Saal der Wasserbaron-Halle ist voll bis auf die Fensterbänke. Hinten stehen die Leute aus dem Kaiviertel. Vorne sitzen die Ratsleute in ihren Pelzen. Und auf einer Bank an der Seite, staubig von der Reise, sitzen Perrin Goodbarrel und die Rote Kettel aus Blacksoil. Perrin winkt dir.${s.f.buch_verbrannt ? ' Durch die Fenster riecht man noch den Rauch der Nacht.' : ''}
+
+Die Baronin sitzt auf einem erhöhten Stuhl, rechts und links von ihr zwei alte Richter. Die Angeklagten sitzen auf einer langen Bank hinter einem Gitter: Breville, Coldrake, ${s.f.ashill_tot ? '' : 'Lady Ashill, '}Gellan Tarr, Vesna Krail${s.f.orsolan_tot ? '' : ' und, in einem Stuhl mit Rädern, Ysmar Orsolan'}${s.f.glas_falle ? '. Und am Ende der Bank, verschleiert und gebeugt: Isolde Maraven' : ''}.
+
+${s.f.glas_falle ? 'Meister Rusk steht neben Maraven als ihr Verteidiger.' : 'Isolde Maraven sitzt auf der Ratsbank, ganz vorne. Meister Rusk sitzt neben ihr.'} Dobbin Kreel steht vor der Bank der Angeklagten und schiebt seine Brille hoch.
+
+Die Baronin schlägt mit einem Hammer auf den Tisch. „Das Gericht von Yartar ist eröffnet.“`,
+    opts: [{ l: 'Der Prozess beginnt', to: 'p2' }]
+  },
+  p2: {
+    t: 'Breville und Coldrake', time: 'Tag 30, ~09:30 · Gerichtssaal',
+    text: `Zuerst geht es um Blacksoil. Perrin erzählt vom vergifteten Festbrot, Kettel vom Weckruf am Glutspalt. Dann rufen sie dich.
+
+Du erzählst, was du gesehen hast: das Brot, die Saat, die Flammen in der Caldera, die Herzhalle.
+
+Breville lacht, als du fertig bist. „Das Feuer vergisst nicht!“, schreit sie. „Das Herz schläft nur!“ Die Wachen drücken sie auf die Bank zurück.
+
+Coldrake steht auf, ohne dass ihn jemand fragt. „Es ist alles wahr“, sagt er leise. „Ich habe es für Gold getan.“
+
+Die Baronin sieht dich an. „Hat der Zeuge noch etwas über die Angeklagten zu sagen?“`,
+    de: 'Was sagt Xaelith dem Gericht über Coldrake?',
+    opts: [
+      { l: '„Coldrake hat mich vor Orsolans Tee gewarnt. Ohne ihn wäre ich vielleicht nicht hier. Er bereut.“', set: s => on(s, 'coldrake_gnade'), to: 'p3' },
+      { l: '„Nein. Ich habe gesagt, was ich gesehen habe.“', to: 'p3' }
+    ]
+  },
+  p3: {
+    t: s => s.f.ashill_tot ? 'Ein leerer Platz' : 'Lady Ashill', time: 'Tag 30, ~10:30 · Gerichtssaal',
+    text: s => s.f.ashill_tot ? `Auf der Bank der Angeklagten ist ein Platz frei. Dobbin Kreel steht auf und liest einen Brief vor, den Lady Ashill in Blacksoil geschrieben hat. Darin steht viel über ihre Schulden und wenig über andere. ${s.f.ashill_schleier ? 'Nur ein Satz lässt den Saal aufhorchen: *Eine Dame mit Schleier hat mich zu Orsolan gebracht.* Einen Namen nennt sie nicht.' : ''}
+
+Die Baronin nickt langsam. „Die Angeklagte ist tot. Das Gericht wird über sie nicht urteilen.“` :
+      (s.f.ashill_zeugin || (s.f.ashill_wartet && proofs(s) >= 3)) ? `Lady Ashill steht auf. Sie hat sich die Haare gemacht und ein sauberes Kleid angezogen, das Kreel ihr besorgt hat.${s.f.ashill_zeugin ? '' : ' Sie sieht dich an, dann Maraven, dann wieder dich. Du hast ihr gebracht, was sie verlangt hat: einen Grund zu glauben, dass die andere fällt.'}
+
+„Ich gestehe“, sagt sie. „Ich wollte das Tal von Blacksoil billig kaufen. Ich habe Breville und Coldrake bezahlt. Und ich habe den roten Staub an Orsolan geliefert.“ Sie dreht sich zur Ratsbank. „Aber eingeführt bei Orsolan hat mich eine andere. Und ihre Kähne haben die Fässer geholt. **Isolde Maraven.**“
+
+Der Saal explodiert. Rusk springt auf. Die Baronin schlägt dreimal mit dem Hammer, bis es still ist.` : `Lady Ashill sitzt starr auf der Bank. Als Kreel sie fragt, ob sie etwas sagen will, schüttelt sie den Kopf. Ihre Augen gehen einmal kurz zur Ratsbank. Dann sieht sie auf ihre Hände.`,
+    enter: s => { if (!s.f.ashill_tot && s.f.ashill_wartet && proofs(s) >= 3) on(s, 'ashill_zeugin'); },
+    opts: [
+      { l: 'Vor Gericht für Ashill sprechen: „Ich habe ihr Schutz versprochen. Sie hat Wort gehalten, wie ich.“', if: s => !s.f.ashill_tot && s.f.ashill_zeugin, set: s => on(s, 'ashill_milde'), to: 'p4' },
+      { l: 'Ashill hier im Saal bitten, die Wahrheit zu sagen', if: s => !s.f.ashill_tot && !s.f.ashill_zeugin, roll: { k: 'Überzeugen', dc: 15, adv: s => (s.n.ashill || 0) >= 2, ok: 'p3_doch', fail: 'p4' } },
+      { l: 'Schweigen', if: s => !s.f.ashill_tot, to: 'p4' },
+      { l: 'Weiter', if: s => !!s.f.ashill_tot, to: 'p4' }
+    ]
+  },
+  p3_doch: {
+    t: 'Die Wahrheit', time: 'Tag 30, ~10:45 · Gerichtssaal',
+    enter: s => on(s, 'ashill_zeugin', 'ashill_milde'),
+    text: `Du gehst zum Gitter. Du sagst nur ein paar Worte, leise, nur für sie. Über die Furt. Über ein Versprechen.
+
+Ashill schließt die Augen. Dann steht sie auf.
+
+„Ich gestehe“, sagt sie. „Und ich nenne einen Namen. Isolde Maraven hat mich zu Orsolan gebracht. Ihre Kähne haben den Staub geholt.“
+
+Der Saal explodiert. Rusk springt auf. Die Baronin schlägt dreimal mit dem Hammer, bis es still ist.`,
+    opts: [{ l: 'Weiter', to: 'p4' }]
+  },
+  p4: {
+    t: 'Vesna Krail', time: 'Tag 30, ~11:30 · Gerichtssaal',
+    text: s => `Gellan Tarr ist schnell erledigt. Das Messingbuch${s.f.buch_verbrannt ? ', oder Rielles Abschrift davon,' : ''} zeigt, dass er Hafenzoll unterschlagen und Orsolans Fässer durchgewunken hat. Er schwitzt und sagt nichts.
+
+Dann steht Vesna auf. Sie ist blass, aber ruhig. Hinten im Saal steht Tomek${s.f.tomek_schutz ? ' zwischen Saria und Asche' : ''}, mit braunem Haar, und hält sich die Hände vor den Mund.
+
+${s.f.vesna_zeugin ? `„Ich habe das Messingbuch geschrieben“, sagt Vesna. „Jede Zeile. Ich nenne den Schlüssel.“ Und sie liest vor: *Der Hafenhund – Gellan Tarr. Die Witwe vom Silberkai – Isolde Maraven, fünfundzwanzig Jahre.* Sie zählt die Frachtlisten der Maraven-Reederei auf, Kahn für Kahn, Fass für Fass.
+
+Rusk ruft: „Die Aussage einer Verbrecherin!“ Vesna sieht ihn an. „Ja. Deshalb weiß ich es.“` : '„Ich habe für Meister Orsolan gearbeitet“, sagt sie. „Ich habe geglaubt, dass er Gutes tut. Ich habe mich geirrt.“ Mehr sagt sie nicht. Sie sieht nicht zur Ratsbank.'}
+
+Die Baronin wendet sich an dich. „Der Zeuge kennt die Angeklagte. Was sagt er?“`,
+    opts: [
+      { l: '„Sie hat sich geirrt, aber am Ende hat sie geholfen. Lasst sie für die Leute im Kaiviertel arbeiten, nicht im Kerker verrotten.“', set: s => on(s, 'vesna_milde'), to: 'p5' },
+      { l: '„Ich überlasse es dem Gericht.“', to: 'p5' },
+      { l: '„Sie wusste, was sie tat. Sie hat ihren eigenen Bruder fast sterben lassen.“', set: s => on(s, 'vesna_hart'), to: 'p5' }
+    ]
+  },
+  p5: {
+    t: s => s.f.orsolan_tot ? 'Ein Name, den niemand sagt' : 'Der Uhrmacher', time: 'Tag 30, ~12:30 · Gerichtssaal',
+    text: s => s.f.orsolan_tot ? `Ysmar Orsolan ist tot. Die Baronin liest seinen Namen vor, und die Liste seiner Taten. Es dauert lange.
+
+Corvin steht neben dir und hält den silbernen Kelch in der Hand. Als die Baronin fertig ist, stellt er ihn auf den Tisch des Gerichts. „Für Liane“, sagt er. „Sie hat nichts davon gewollt.“` :
+      `Zwei Wachen schieben Orsolans Stuhl nach vorne. Er ist so leicht, dass sie ihn auch tragen könnten. Er hält einen Strohhalm in den Fingern.
+
+${s.f.orsolan_spricht ? `Die Baronin fragt ihn, ob er etwas zu sagen hat. Lange passiert nichts. Dann hebt er den Kopf.
+
+„Ich habe Zeit gestohlen“, sagt er, laut und klar. „Von Fischern, Kindern, Alten. Für mich. Für meine Tochter, die tot ist. Und für die Reichen dieser Stadt, die nicht alt werden wollten.“ Er dreht den Kopf zur Ratsbank. „Isolde. Fünfundzwanzig Jahre. Erinnerst du dich? Du warst die Erste. Du hast mir den Turm bezahlt.“
+
+Er lächelt. „Wie fühlt es sich an, wenn die Jahre zurückkommen?“` : 'Die Baronin fragt ihn, ob er etwas zu sagen hat. Er klopft mit dem Strohhalm auf die Armlehne. Tick. Tick. Tick. Er sagt nichts.'}
+
+Corvin tritt vor. „Euer Gnaden. Ich habe ihn verschont, weil er vor Gericht gehört. Jetzt ist er hier. Er hat nicht mehr viel Zeit. Ich bitte darum, dass er seine letzten Tage im Tempel der Selûne verbringt, unter Bewachung. Nicht im Kerker.“
+
+Die Baronin sieht dich an.`,
+    opts: [
+      { l: 'Corvin unterstützen', if: s => !s.f.orsolan_tot, set: s => on(s, 'orsolan_tempel'), to: 'p6' },
+      { l: 'Schweigen und es dem Gericht überlassen', if: s => !s.f.orsolan_tot, to: 'p6' },
+      { l: 'Weiter', if: s => !!s.f.orsolan_tot, to: 'p6' }
+    ]
+  },
+  p6: {
+    t: 'Die Witwe vom Silberkai', time: 'Tag 30, ~13:30 · Gerichtssaal',
+    text: s => `Es ist still im Saal. Alle wissen, worum es jetzt geht.
+
+${s.f.glas_falle ? 'Isolde Maraven steht als Angeklagte vor dem Gericht. Vier Wachen haben gesehen, wie sie in der Nacht am Silberkai nach dem Stundenglas gegriffen hat.' : 'Isolde Maraven sitzt auf der Ratsbank. Noch ist sie keine Angeklagte. Wenn das Gericht sie heute nicht anklagt, verlässt sie den Saal als freie Frau.'}
+
+Die Baronin sieht dich an. „Xaelith Vel'Korran. Ihr habt zehn Tage lang gesucht. Was habt Ihr gefunden?“
+
+**Deine Beweise:**
+${proofList(s)}
+
+${s.f.x_glaubwuerdig ? 'Der Rat hat dich ohne Vorbehalt als Zeugen angenommen.' : 'Der Rat hat dich nur mit Vorbehalt als Zeugen angenommen.'}`,
+    de: 'Was sagt Xaelith, als er Isolde Maraven vor dem Gericht anklagt? (zwei oder drei Sätze)',
+    opts: [
+      { l: 'Maraven anklagen und deine Beweise vorlegen', if: s => !s.f.glas_falle && proofs(s) < 6, roll: { k: 'Überzeugen', dc: s => Math.max(8, 20 - 2 * proofs(s)), adv: s => !!s.f.x_glaubwuerdig, ok: 'p7_schuldig', fail: s => proofs(s) >= 3 ? 'p7_flucht' : 'p7_frei' } },
+      { l: 'Die Beweise sprechen lassen', if: s => s.f.glas_falle || proofs(s) >= 6, to: 'p7_schuldig' },
+      { l: 'Maelis bitten: „Lasst die Ratsherrin den Schleier heben.“', if: s => !s.f.glas_falle && !s.f.maraven_jung && proofs(s) < 6 && !s.f.schleier_versucht, set: s => on(s, 'schleier_versucht'), roll: { who: 'Maelis', k: 'Überzeugen', dc: 12, ok: 'p6_schleier', fail: 'p6' } }
+    ]
+  },
+  p6_schleier: {
+    t: 'Der Schleier', time: 'Tag 30, ~13:45 · Gerichtssaal',
+    enter: s => on(s, 'maraven_altert', 'schleier_gefallen'),
+    text: `Maelis steht auf. „Euer Gnaden. Die Ratsherrin trägt seit zehn Tagen einen Schleier. Ich bin Heilerin. Ich bitte das Gericht, sie anzusehen.“
+
+Rusk protestiert. Die Baronin hebt die Hand. „Ratsherrin. Bitte.“
+
+Lange passiert nichts. Dann hebt Isolde Maraven mit zitternden Händen den Schleier.
+
+Ein Raunen geht durch den Saal. Vor zehn Tagen war sie eine Frau von fünfzig Jahren. Jetzt sitzt dort eine Greisin, weiß und gebeugt, mit Augen, die vor Wut brennen.
+
+„Gekaufte Jahre“, sagt Maelis leise. „Gestohlen aus dem Kaiviertel. Und jetzt fliegen sie zurück.“`,
+    opts: [{ l: 'Jetzt anklagen', roll: { k: 'Überzeugen', dc: s => Math.max(8, 20 - 2 * proofs(s)), adv: s => !!s.f.x_glaubwuerdig, ok: 'p7_schuldig', fail: s => proofs(s) >= 3 ? 'p7_flucht' : 'p7_frei' } }]
+  },
+  p7_schuldig: {
+    t: 'Schuldig', time: 'Tag 30, ~14:00 · Gerichtssaal',
+    enter: s => on(s, 'maraven_verurteilt'),
+    text: s => `Als du fertig bist, sagt niemand etwas. Dann steht ganz hinten Hanne auf, die alte Frau aus dem Kaiviertel. Dann Jory. Dann alle.
+
+Rusk sammelt seine Papiere ein, Blatt für Blatt. Er sieht Maraven nicht mehr an.
+
+Die Baronin berät sich mit den Richtern. Es dauert nicht lange.
+
+„Isolde Maraven“, sagt sie. „Das Gericht von Yartar befindet Euch für schuldig: des Kaufs gestohlener Lebenszeit, des Schmuggels, der Anstiftung zum Mord an Zeugen und des Mordversuchs an einer Gefangenen der Stadt. Euer Sitz im Rat ist verloren. Eure Reederei geht an die Stadt, und aus ihrem Vermögen werden die Familien im Kaiviertel und in Blacksoil entschädigt. Ihr verbringt den Rest Eures Lebens im Wasserturm.“
+
+${s.f.maraven_jung ? 'Maraven steht aufrecht da, jung und schön, und sagt kein Wort. Die gestohlene Zeit ist in ihr, und sie wird sie im Wasserturm verbringen.' : 'Maraven lacht leise, ein trockenes, altes Lachen. „Den Rest meines Lebens“, sagt sie. „Das ist nicht mehr lang.“'}`,
+    opts: [{ l: 'Die übrigen Urteile', to: 'p8' }]
+  },
+  p7_flucht: {
+    t: 'Nicht genug', time: 'Tag 30, ~14:00 · Gerichtssaal',
+    enter: s => on(s, 'maraven_flieht'),
+    text: s => `Rusk zerpflückt deine Worte, eines nach dem anderen. Ein Drow. Eine Verbrecherin. Ein alter Mann, der Stimmen hört. Ein Stempel, den drei andere Reedereien auch benutzen.
+
+Die Baronin berät sich lange mit den Richtern. Dann sagt sie: „Die Beweise reichen für eine Anklage. Nicht für ein Urteil heute. Ratsherrin Maraven bleibt bis zu einem neuen Prozess unter Hausarrest in ihrem Haus am Silberkai.“
+
+Maraven verneigt sich, langsam und steif.
+
+Am nächsten Morgen steht das Tor des Ankerhauses offen. Die Wachen davor schlafen, betäubt. Ein Kahn der Maraven-Reederei fehlt am Kai. Er ist in der Nacht den Dessarin hinunter verschwunden.
+
+${s.f.voss_gefangen ? '' : 'Kalder Voss hat man auch nicht wieder gesehen.'} Die Baronin lässt sie suchen. Aber der Fluss ist lang.`,
+    opts: [{ l: 'Die übrigen Urteile', to: 'p8' }]
+  },
+  p7_frei: {
+    t: 'Freispruch', time: 'Tag 30, ~14:00 · Gerichtssaal',
+    enter: s => on(s, 'maraven_frei'),
+    text: `Rusk zerpflückt deine Worte, eines nach dem anderen. Ein Drow. Ein Gerücht. Ein Stempel, den drei andere Reedereien auch benutzen. Ein Mord in Graymoor.
+
+Die Baronin berät sich mit den Richtern. Als sie wieder aufsieht, ist ihr Gesicht müde.
+
+„Gegen Ratsherrin Maraven wird keine Anklage erhoben.“
+
+Maraven steht auf. Sie geht an dir vorbei, langsam, auf ihren Stock gestützt. „Ein schöner Versuch, Drow“, flüstert sie. „Aber Yartar gehört nicht dir.“
+
+Hinten im Saal spuckt Mutter Ossa auf den Boden.`,
+    opts: [{ l: 'Die übrigen Urteile', to: 'p8' }]
+  },
+  p8: {
+    t: 'Die Urteile', time: 'Tag 30, ~15:00 · Gerichtssaal',
+    text: s => `Die Baronin verliest die Urteile.
+
+**Breville**: lebenslange Haft im Wasserturm von Yartar. Sie lacht, als man sie hinausführt.
+
+**Coldrake**: ${s.f.coldrake_gnade ? 'fünf Jahre Arbeit beim Wiederaufbau von Blacksoil, unter Aufsicht von Perrin Goodbarrel. Coldrake weint. Perrin nickt dir zu.' : 'zehn Jahre Kerker.'}
+
+${s.f.ashill_tot ? '' : `**Lady Merivel Ashill**: ${s.f.ashill_milde ? 'Ihr Land im Tal geht an die Bauern von Blacksoil. Sie selbst wird für zehn Jahre aus dem Dessarintal verbannt. Als Kronzeugin bleibt ihr der Kerker erspart. Im Hinausgehen bleibt sie vor dir stehen. „Ihr habt Wort gehalten“, sagt sie. „Bis zum Ende.“' : 'zwölf Jahre Kerker. Ihr Land im Tal geht an die Bauern von Blacksoil.'}\n\n`}**Gellan Tarr**: Verlust aller Ämter und acht Jahre Kerker.
+
+**Vesna Krail**: ${s.f.vesna_milde ? 'drei Jahre Dienst im Stundenhaus am Kai, unter Aufsicht des Selûne-Tempels. Sie darf bei Tomek wohnen. Vesna hält sich am Gitter fest, als hätte sie Angst, sonst umzufallen.' : s.f.vesna_hart ? 'zehn Jahre Kerker. Tomek weint hinten im Saal. Saria legt ihm den Arm um die Schulter.' : `${s.f.vesna_zeugin ? 'drei Jahre Kerker, wegen ihrer Aussage nicht mehr.' : 'fünf Jahre Kerker.'} Tomek darf sie jede Woche besuchen.`}
+
+${s.f.orsolan_tot ? '' : `**Ysmar Orsolan**: ${s.f.orsolan_tempel ? 'Er verbringt seine letzten Tage im Tempel der Selûne, unter Bewachung. Corvin schiebt seinen Stuhl selbst hinaus. An der Tür dreht Orsolan sich noch einmal um und sieht dich an. „Vorwärts“, sagt er.' : 'Er bleibt im Kerker bis zu seinem Tod. Es wird nicht lange dauern, sagt Maelis.'}`}
+
+${s.f.voss_gefangen ? '**Kalder Voss** und seine Söldner werden aus Yartar verbannt und den Zhentarim in Kastell Zhentil als Gefangene angeboten. Niemand glaubt, dass sie jemand abholt.' : ''}
+
+Die Baronin schlägt ein letztes Mal mit dem Hammer. „Das Gericht von Yartar ist geschlossen.“`,
+    opts: [{ l: 'Der Abend danach', to: 'epilog' }]
+  },
+
+  /* ================= EPILOG ================= */
+  epilog: {
+    t: 'Der Abend danach', time: 'Tag 30, Abend · Gekenterter Aal', day: 30,
+    enter: s => {
+      const story = s.f.maraven_verurteilt ? 1600 : s.f.maraven_flieht ? 1300 : 1000;
+      s.xp += story; s._story = story; s.gold += 100;
+    },
+    text: s => `Am Abend ist der Gekenterte Aal so voll wie noch nie. Leute aus dem Kaiviertel, aus Blacksoil, sogar zwei Wachen von Brühl. Mutter Ossa schenkt aus und murrt, dass niemand bezahlt. Dann bezahlt sie selbst eine Runde.
+
+${s.f.maraven_verurteilt ? 'Perrin hebt seinen Becher. „Auf Blacksoil! Und auf den Drow, der zweimal für uns gekämpft hat.“ Kettel stößt mit dir an, so fest, dass Bier überschwappt.' : s.f.maraven_flieht ? 'Perrin hebt seinen Becher. „Auf Blacksoil!“ Aber an den Tischen wird geflüstert: Irgendwo auf dem Dessarin fährt ein Kahn mit einer alten Frau nach Süden. Oder nach Westen. Niemand weiß es.' : 'Die Stimmung ist gedämpft. Ashill, Breville, Coldrake und Tarr sind verurteilt, das ist viel. Aber am Silberkai brennt Licht im Ankerhaus, und jeder weiß, wer dort wohnt.'}
+
+${s.f.hand_hilft || s.f.hand_deal ? 'Ein Junge bringt dir einen Fisch, sauber ausgenommen, in Papier gewickelt. Auf dem Papier steht: *Die Hand vergisst nicht. – R.*' : ''}
+
+Die Baronin schickt einen Boten mit einem Beutel: **100 Goldmünzen** für jeden von euch, „für den Schutz der Zeugen und des Archivs“.
+
+**Belohnung:** ${s._story || 0} EP für die Geschichte, dazu die EP aus den Kämpfen. EP jetzt: **${s.xp}**. ${s.xp >= 14000 ? '**Du hast Stufe 6 erreicht!** Den Aufstieg machen wir gemeinsam im Chat.' : `Bis Stufe 6 fehlen noch ${14000 - s.xp} EP.`}
+
+Später, als die meisten gegangen sind, setzt sich Corvin neben dich. Er stellt den silbernen Kelch auf den Tisch und füllt ihn mit Wasser.
+
+„Edda wäre zufrieden“, sagt er. „Glaube ich.“ Er schweigt eine Weile. „Was machen wir jetzt?“`,
+    opts: [
+      { l: '„Wir ruhen uns aus. Dann sehen wir weiter.“', to: 'schluss' },
+      { l: '„Es gibt ein Land im Nebel, aus dem man Hilferufe hört. Ich glaube, jetzt sind wir genug.“', set: s => on(s, 'strahd_hinweis'), to: 'schluss' }
+    ]
+  },
+  schluss: {
+    t: 'Ende von „Der Prozess in Yartar“', time: 'Tag 30 · Yartar', end: true,
+    text: s => `${s.f.strahd_hinweis ? 'Corvin sieht dich lange an. Dann nickt er. Maelis, die am Nebentisch sitzt, hat es gehört. Sie sagt nichts, aber sie greift nach ihrem silbernen Halbmond.' : 'Corvin nickt und trinkt. Draußen über dem Fluss steht ein halber Mond, hell und klar.'}
+
+Du gehst auf das Dach des Aals. Unten fließen Dessarin und Surbrin zusammen, dunkel und ruhig. Die Gezeitenuhr steht still. Die Taschenuhr in deiner Tasche tickt vorwärts.
+
+Atem. Haltung. Stille.
+
+**Das Abenteuer ist zu Ende.** Geh auf „Protokoll“ und tippe auf „Markdown kopieren“. Füge den Text in deinen Thread bei Claude ein. Dann werden Charakterbogen, Chronik und deine Deutsch-Übungen übernommen und korrigiert.`,
+    state: s => `PROZESS: Maraven ${s.f.maraven_verurteilt ? 'verurteilt' : s.f.maraven_flieht ? 'geflohen' : 'frei'} · Ashill ${s.f.ashill_tot ? 'tot (Weidenfurt)' : s.f.ashill_milde ? 'verbannt (Kronzeugin)' : 'Kerker'} · Vesna ${s.f.vesna_milde ? 'Dienst im Stundenhaus' : s.f.vesna_hart ? '10 Jahre' : 'Kerker'} · Orsolan ${s.f.orsolan_tot ? 'tot (Gift)' : s.f.orsolan_tempel ? 'Selûne-Tempel' : 'Kerker'} · Voss ${s.f.voss_gefangen ? 'gefangen' : 'entkommen'} · Messingbuch ${s.f.buch_verbrannt ? 'verbrannt' : 'gerettet'} · Corvins Glas ${s.f.glas_gestohlen ? 'gestohlen (Maraven jung)' : s.f.glas_zerbrochen || s.f.glas_falle ? 'zerbrochen' : s.f.maraven_jung ? 'von Maraven benutzt' : 'bei Corvin?'}`
+  }
+});
+
+
+{
+/* ===== Würfel (echte Zufallszahlen über crypto) ===== */
+const rnd = n => { const a = new Uint32Array(1); let x, lim = Math.floor(0x100000000 / n) * n; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return 1 + (x % n); };
+const parse = e => { const m = String(e).replace(/W/gi, 'd').replace(/\s/g, '').match(/^(\d*)d(\d+)([+-]\d+)?$/); return m ? { n: +(m[1] || 1), s: +m[2], b: +(m[3] || 0) } : { n: 0, s: 0, b: +e || 0 }; };
+const roll = (e, mult = 1) => { const p = parse(e); const d = []; for (let i = 0; i < p.n * mult; i++) d.push(rnd(p.s)); const t = d.reduce((a, b) => a + b, 0) + p.b; return { d, b: p.b, t: Math.max(0, t), e: (p.n * mult) + 'W' + p.s + (p.b ? (p.b > 0 ? '+' : '') + p.b : '') }; };
+const sg = n => (n >= 0 ? '+' : '−') + Math.abs(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+
+/* ===== Xaelith ===== */
+const ABIL = { STR: 1, GES: 3, KON: 3, INT: 0, WEI: 2, CHA: -1 };
+const SAVE = { STR: 4, GES: 6, KON: 3, INT: 0, WEI: 2, CHA: -1 };
+const SKILL = { 'Akrobatik': ['GES', 6], 'Athletik': ['STR', 1], 'Arkane Kunde': ['INT', 0], 'Auftreten': ['CHA', -1], 'Einschüchtern': ['CHA', -1], 'Fingerfertigkeit': ['GES', 3], 'Geschichte': ['INT', 0], 'Heilkunde': ['WEI', 2], 'Heimlichkeit': ['GES', 6], 'Mit Tieren umgehen': ['WEI', 5], 'Motiv erkennen': ['WEI', 2], 'Nachforschungen': ['INT', 0], 'Naturkunde': ['INT', 3], 'Religion': ['INT', 0], 'Täuschen': ['CHA', -1], 'Überlebenskunst': ['WEI', 2], 'Überzeugen': ['CHA', -1], 'Wahrnehmung': ['WEI', 5] };
+const NPCSK = {
+  Maelis: { 'Überzeugen': 1, 'Motiv erkennen': 5, 'Heilkunde': 6, 'Religion': 3, 'Wahrnehmung': 5 },
+  Nibbet: { 'Heimlichkeit': 8, 'Täuschen': 5, 'Fingerfertigkeit': 7, 'Diebeswerkzeug': 8, 'Wahrnehmung': 5, 'Nachforschungen': 4, 'Akrobatik': 6 },
+  Corvin: { 'Arkane Kunde': 6, 'Geschichte': 6, 'Nachforschungen': 6, 'Heimlichkeit': 1, 'Überzeugen': 0 },
+  Saria: { 'Überlebenskunst': 5, 'Wahrnehmung': 5, 'Heimlichkeit': 6, 'Athletik': 4, 'Überzeugen': 2 },
+  Brannoc: { 'Athletik': 6, 'Einschüchtern': 3, 'Überzeugen': 2, 'Wahrnehmung': 2 }
+};
+const NEW = () => ({
+  v: 1, scene: 'prolog', hp: 53, hpMax: 53, tmp: 0, focus: 5, focusMax: 5, hd: 5, um: 1, ff: 1, dk: 1, wand: 3, tears: 3, pot: 2, vit: 1, fr: 1, moon: 2, insp: 1, uhr: 1, day: 20,
+  gold: 500, xp: 11417, f: {}, n: {}, log: [], de: [], seen: {}, notes: '', ac: 15, started: new Date().toISOString(), mode: 'Auswahl'
+});
+let S = NEW();
+const KEY = 'yartar-prozess-v1';
+const save = () => {
+  if (C) S.cs = { round: C.round, phase: C.phase, lines: C.lines.slice(-40), first: C.first, dodge: C.dodge, dark: C.dark, react: C.react, ds: C.ds, tgt: C.tgt, years: C.years, special: C.special, stable: C.stable, wantStun: C.wantStun, allies: C.allies.map(a => ({ cur: a.cur, heals: a.heals, usedOpen: a.usedOpen })), foes: C.foes.map(f => ({ cur: f.cur, st: f.st })) }; else delete S.cs;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+};
+const load = () => { try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(NEW(), JSON.parse(j)); } catch (e) { } };
+const stamp = () => { const d = new Date(); return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+const L = (type, text, extra) => { S.log.push(Object.assign({ t: type, x: text, at: stamp(), sc: S.scene }, extra || {})); };
+
+/* Story-Hilfen (werden von story.js benutzt) */
+const F = k => !!S.f[k];
+const N = k => S.n[k] || 0;
+window.YB = { F, N, S: () => S, roll, rnd };
+
+/* ===== Probe/Rettungswurf ===== */
+function check(o) {
+  // o: {who, k (Fertigkeit) | save (Attribut) | abil, dc, adv, dis, bonus}
+  const who = o.who || 'Xaelith';
+  let mod, label;
+  if (who === 'Xaelith') {
+    if (o.save) { mod = SAVE[o.save]; label = o.save + '-Rettungswurf'; }
+    else if (o.abil) { mod = ABIL[o.abil]; label = o.abil + '-Probe'; }
+    else { const s = SKILL[o.k] || ['', 0]; mod = s[1]; label = o.k + (s[0] ? ' (' + s[0] + ')' : ''); }
+  } else { mod = (NPCSK[who] || {})[o.k] ?? 1; label = o.k; }
+  mod += o.bonus || 0;
+  const dc = typeof o.dc === 'function' ? o.dc(S) : o.dc;
+  const adv = typeof o.adv === 'function' ? o.adv(S) : !!o.adv, dis = typeof o.dis === 'function' ? o.dis(S) : !!o.dis;
+  const mode = adv && !dis ? 'adv' : dis && !adv ? 'dis' : '';
+  const a = rnd(20), b = mode ? rnd(20) : null;
+  const nat = mode === 'adv' ? Math.max(a, b) : mode === 'dis' ? Math.min(a, b) : a;
+  const tot = nat + mod;
+  const ok = tot >= dc;
+  const dice = mode ? `[${a}, ${b}] → ${nat} zählt (${mode === 'adv' ? 'Vorteil' : 'Nachteil'})` : `[${a}]`;
+  const html = `<b>${esc(who)}: ${esc(label)}</b> · SG ${dc}<br>W20 ${sg(mod)}: ${dice} ${sg(mod)} = <b>${tot}</b> → <span class="${ok ? 'ok' : 'no'}">${ok ? 'Erfolg' : 'Misserfolg'}</span>`;
+  L('wurf', `${who}: ${label} SG ${dc}: W20 ${dice} ${sg(mod)} = ${tot} → ${ok ? 'Erfolg' : 'Misserfolg'}`);
+  return { ok, tot, nat, html, who };
+}
+
+/* ===== Szenen ===== */
+let pending = null; // Wurf-Ergebnis vor dem Weiterblättern
+function go(id, why) {
+  const sc = STORY[id]; if (!sc) { alertBox('Szene fehlt: ' + id); return; }
+  S.scene = id; S.seen[id] = (S.seen[id] || 0) + 1;
+  if (sc.time) S.time = txt(sc.time); if (sc.day) S.day = sc.day;
+  if (sc.enter && S.seen[id] === 1) sc.enter(S);
+  if (sc.enterAlways) sc.enterAlways(S);
+  L('szene', txt(sc.t), { time: S.time });
+  if (sc.combat) { startCombat(sc.combat); }
+  save(); render(); window.scrollTo(0, 0);
+}
+const txt = v => typeof v === 'function' ? v(S) : v;
+function para(t) { return txt(t).trim().split(/\n\s*\n/).map(p => p.startsWith('>') ? `<blockquote>${md(p.slice(1).trim())}</blockquote>` : `<p>${md(p)}</p>`).join(''); }
+function md(s) { return s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\n/g, '<br>'); }
+
+function choose(i) {
+  const sc = STORY[S.scene]; const o = visibleOpts(sc)[i]; if (!o) return;
+  L('wahl', txt(o.l));
+  if (o.once) S.f['_o_' + S.scene + '_' + o.l] = 1;
+  if (o.set) o.set(S);
+  if (o.roll) {
+    const r = check(o.roll);
+    pending = { r, o };
+    render(); return;
+  }
+  go(txt(o.to));
+}
+function afterRoll(useInsp) {
+  const { r, o } = pending;
+  if (useInsp) {
+    const uhr = useInsp === 'uhr';
+    if (uhr) S.uhr = 0; else S.insp = 0;
+    L('info', uhr ? 'Taschenuhr der verlorenen Minute eingesetzt: neu würfeln' : 'Heroische Inspiration eingesetzt: neu würfeln');
+    const r2 = check(o.roll); r2.html = (uhr ? '<i>Die Taschenuhr tickt eine Minute zurück – neuer Wurf:</i><br>' : '<i>Heroische Inspiration – neuer Wurf:</i><br>') + r2.html; pending = { r: r2, o, re: 1 }; save(); render(); return;
+  }
+  pending = null;
+  const res = r.ok ? o.roll.ok : o.roll.fail;
+  if (r.ok && o.roll.okSet) o.roll.okSet(S); if (!r.ok && o.roll.failSet) o.roll.failSet(S);
+  go(txt(res));
+}
+function visibleOpts(sc) { return (sc.opts || []).filter(o => (!o.if || o.if(S)) && !(o.once && S.f['_o_' + S.scene + '_' + o.l])); }
+
+/* ===== Kampf ===== */
+const ALLY = {
+  Brannoc: { hp: 49, ac: 18, at: [{ n: 'Langschwert', b: 6, d: '1d8+4', x: 2 }] },
+  Saria: { hp: 42, ac: 15, at: [{ n: 'Langbogen', b: 7, d: '1d8+4', x: 2 }] },
+  Corvin: { hp: 28, ac: 15, at: [{ n: 'Feuerpfeil', b: 6, d: '2d10', x: 1 }], open: { n: 'Magisches Geschoss', auto: 1, d: '3d4+3' } },
+  Maelis: { hp: 39, ac: 18, at: [{ n: 'Langschwert', b: 6, d: '1d8+3', x: 1 }], heals: 7 },
+  Nibbet: { hp: 33, ac: 15, at: [{ n: 'Kurzschwert + hinterhältiger Angriff', b: 7, d: '1d6+4', sneak: '3d6', x: 1 }] },
+  Bolzen: { hp: 18, ac: 13, at: [{ n: 'Biss', b: 5, d: '1d6+3', x: 1 }] },
+  Asche: { hp: 15, ac: 12, at: [{ n: 'Biss', b: 4, d: '1d6+2', x: 1 }] },
+  Hrolf: { hp: 34, ac: 16, at: [{ n: 'Streitaxt', b: 5, d: '1d8+3', x: 1 }] },
+  Wachen: { hp: 33, ac: 16, at: [{ n: 'Speere', b: 4, d: '1d6+2', x: 3 }] },
+  Vesna: { hp: 45, ac: 15, at: [{ n: 'Feuerpfeil', b: 5, d: '2d10', x: 1 }] }
+};
+let C = null;
+function startCombat(def, restore) {
+  const allies = (def.allies ? def.allies(S) : Object.keys(ALLY)).map(n => Object.assign({ n, cur: ALLY[n].hp, max: ALLY[n].hp, heals: ALLY[n].heals || 0, usedOpen: 0 }, ALLY[n]));
+  const foes = def.foes(S).map((f, i) => Object.assign({ id: i, cur: f.hp, max: f.hp, st: {} }, f));
+  C = { def, allies, foes, round: 0, lines: [], phase: 'init', dodge: 0, dark: 0, react: 1, stunUsed: 0, years: 0, ds: { s: 0, f: 0 }, tgt: foes.find(f => !f.obj)?.id ?? 0, special: {} };
+  S.combat = true;
+  if (restore) { const r = restore; Object.assign(C, { round: r.round, phase: r.phase, lines: r.lines, first: r.first, dodge: r.dodge, dark: r.dark, react: r.react, ds: r.ds, tgt: r.tgt, years: r.years, special: r.special || {}, stable: r.stable, wantStun: r.wantStun }); r.allies.forEach((a, i) => C.allies[i] && Object.assign(C.allies[i], a)); r.foes.forEach((f, i) => C.foes[i] && Object.assign(C.foes[i], f)); return; }
+  const ini = roll('1d20'); const iv = ini.d[0] + ABIL.GES;
+  const fi = roll('1d20'); const fv = fi.d[0] + (def.foeInit || 2);
+  C.first = def.surprised ? 'foes' : def.surprise ? 'x' : iv >= fv ? 'x' : 'foes';
+  C.lines.push(`<b>Initiative</b>: Xaelith W20 [${ini.d[0]}] +3 = <b>${iv}</b> · Gegner W20 [${fi.d[0]}] ${sg(def.foeInit || 2)} = <b>${fv}</b>${def.surprised ? ' · <i>Ihr seid überrascht – die Gegner handeln zuerst.</i>' : def.surprise ? ' · <i>Überraschung – ihr handelt zuerst.</i>' : ''} → ${C.first === 'x' ? 'Ihr handelt zuerst.' : 'Die Gegner handeln zuerst.'}`);
+  L('wurf', `Initiative Xaelith ${ini.d[0]}+3=${iv} gegen Gegner ${fv}`);
+  C.phase = 'um';
+}
+function cLog(h) { C.lines.push(h); }
+const alive = a => a.filter(x => x.cur > 0);
+const foesLeft = () => alive(C.foes).filter(f => !f.obj);
+function newRound() {
+  C.round++; C.react = 1; C.stunUsed = 0;
+  cLog(`<h4>Runde ${C.round}</h4>`);
+  if (C.def.lair) C.def.lair(S, C, api);
+  if (C.dark > 0) C.dark--;
+  if (C.first === 'foes') { foesTurn(); if (checkEnd()) return; }
+  C.phase = S.hp > 0 ? 'x' : 'down';
+}
+function endXTurn() {
+  if (C.dodge > 0) C.dodge = C.dodge; // hält bis zum nächsten eigenen Zug
+  alliesTurn(); if (checkEnd()) return;
+  if (C.first === 'x') { foesTurn(); if (checkEnd()) return; }
+  if (C.def.roundEnd) { C.def.roundEnd(S, C, api); if (checkEnd()) return; }
+  newRound(); save(); render();
+}
+function dealFoe(f, dmg, type, src) {
+  let m = 1; if (f.vul && f.vul.includes(type)) m = 2; if (f.res && f.res.includes(type)) m = .5; if (f.imm && f.imm.includes(type)) m = 0;
+  const d = Math.floor(dmg * m); f.cur = Math.max(0, f.cur - d);
+  let t = `${d} ${type || ''}`.trim() + (m === 2 ? ' (verwundbar ×2)' : m === .5 ? ' (resistent, halbiert)' : m === 0 ? ' (immun)' : '');
+  if (f.cur === 0) { t += ` – <b>${esc(f.n)} ${f.obj ? 'zerstört' : 'fällt'}!</b>`; if (f.onDown) f.onDown(S, C, api); }
+  else if (f.flee && f.cur <= f.max * f.flee && !f.st.fled) { f.st.fled = 1; f.cur = 0; t += ` – <i>${esc(f.n)} flieht!</i>`; }
+  return t;
+}
+function atkRoll(b, adv, dis) { const a = rnd(20), c = (adv || dis) && !(adv && dis) ? rnd(20) : null; const nat = c == null ? a : adv ? Math.max(a, c) : Math.min(a, c); return { a, c, nat, tot: nat + b, txt: c == null ? `[${a}]` : `[${a}, ${c}] → ${nat}`, crit: nat === 20, fum: nat === 1 }; }
+function xAttack(f, w, extraAdv) {
+  const adv = extraAdv || f.st.ff || f.st.stun || f.st.nextAdv || C.dark > 0;
+  if (f.st.nextAdv) f.st.nextAdv = 0;
+  const r = atkRoll(w.b, adv, false);
+  const hit = r.crit || (!r.fum && r.tot >= f.ac);
+  let h = `${w.n} gegen ${esc(f.n)} (RK ${f.ac}): W20 ${r.txt}${adv ? ' Vorteil' : ''} ${sg(w.b)} = <b>${r.tot}</b> → `;
+  if (!hit) { cLog(h + '<span class="no">verfehlt</span>'); L('wurf', `${w.n}: ${r.txt}${sg(w.b)}=${r.tot} vs RK ${f.ac}: verfehlt`); return false; }
+  const dmg = roll(w.d, r.crit ? 2 : 1);
+  h += `<span class="ok">${r.crit ? 'KRITISCHER TREFFER' : 'Treffer'}</span>, Schaden ${dmg.e} [${dmg.d.join(', ')}]${dmg.b ? sg(dmg.b) : ''} = ${dmg.t}: ` + dealFoe(f, dmg.t, w.t || 'Stich');
+  cLog(h); L('wurf', `${w.n}: ${r.txt}${sg(w.b)}=${r.tot} Treffer, ${dmg.t} Schaden`);
+  if (f.cur > 0 && C.wantStun && !C.stunUsed && S.focus > 0 && w.monk) stun(f);
+  return true;
+}
+function stun(f) {
+  C.stunUsed = 1; S.focus--;
+  if (f.immStun) { cLog(`Betäubender Schlag (1 Fokus): ${esc(f.n)} ist ein Konstrukt ohne Nerven – <i>wirkungslos</i>.`); return; }
+  const r = rnd(20), t = r + (f.con || 2), ok = t >= 13;
+  cLog(`Betäubender Schlag (1 Fokus): ${esc(f.n)} KON-Rettungswurf SG 13: W20 [${r}] ${sg(f.con || 2)} = ${t} → ${ok ? 'geschafft: Bewegung halbiert, nächster Angriff gegen es mit Vorteil' : '<b>BETÄUBT</b> bis zu deinem nächsten Zug'}`);
+  if (ok) f.st.nextAdv = 1; else f.st.stun = 2;
+  L('wurf', `Betäubender Schlag gegen ${f.n}: ${t} vs 13 ${ok ? 'gerettet' : 'betäubt'}`);
+}
+const SWORD = { n: 'Mondberührtes Kurzschwert +1', b: 7, d: '1d8+4', t: 'Stich', monk: 1 };
+const FIST = { n: 'Waffenloser Schlag', b: 6, d: '1d8+3', t: 'Wucht', monk: 1 };
+function target() { let f = C.foes.find(x => x.id === C.tgt && x.cur > 0); if (!f) { f = foesLeft()[0] || alive(C.foes)[0]; if (f) C.tgt = f.id; } return f; }
+function xAction(kind) {
+  const f = target(); if (!f && !['dodge', 'potion'].includes(kind)) return;
+  C.dodge = 0;
+  if (kind === 'attack') { cLog('<b>Xaelith</b> – Angriffsaktion (2 Angriffe):'); xAttack(f, SWORD); const g = target(); if (g) xAttack(g, SWORD); }
+  else if (kind === 'wand') { S.wand--; const r = []; const tgts = [f, ...alive(C.foes).filter(x => x !== f)].slice(0, 2); cLog(`<b>Xaelith</b> – Zauberstab des Wasserstrahls (noch ${S.wand} Ladungen): 15-m-Linie, GES-Rettungswurf SG 13.`); tgts.forEach(t => { const s = rnd(20), tt = s + (t.dex || 1), ok = !t.obj && tt >= 13; const d = roll('2d6'); const dmg = ok ? Math.floor(d.t / 2) : d.t; cLog(`${esc(t.n)}: ${t.obj ? 'kann nicht ausweichen' : `W20 [${s}] ${sg(t.dex || 1)} = ${tt} → ${ok ? 'halber Schaden' : 'voll getroffen'}`}, 2W6 [${d.d.join(', ')}] = ${dmg}: ` + dealFoe(t, dmg, t.wasser ? 'Wasser' : 'Wucht')); }); L('wurf', 'Zauberstab des Wasserstrahls eingesetzt'); }
+  else if (kind === 'tear') { S.tears--; const r = atkRoll(6, f.st.ff || f.st.stun); const hit = r.crit || (!r.fum && r.tot >= f.ac); let h = `<b>Xaelith</b> wirft eine Träne der Quelle (noch ${S.tears}) auf ${esc(f.n)}: W20 ${r.txt} +6 = <b>${r.tot}</b> gegen RK ${f.ac} → `; if (hit) { const d = roll('2d6', r.crit ? 2 : 1); h += `Treffer, 2W6 Kälte [${d.d.join(', ')}] = ${d.t}: ` + dealFoe(f, d.t, 'Kälte'); } else h += 'daneben, die Phiole zerspringt am Boden.'; cLog(h); }
+  else if (kind === 'ff') { S.ff = 0; cLog(`<b>Xaelith</b> wirkt Feenfeuer (Drow, 1× pro langer Rast). Violettes Licht umhüllt die Gegner um ${esc(f.n)}:`); alive(C.foes).slice(0, 3).forEach(t => { const s = rnd(20), tt = s + (t.dex || 1), ok = !t.obj && tt >= 13; cLog(`${esc(t.n)}: GES-RW W20 [${s}] ${sg(t.dex || 1)} = ${tt} → ${ok ? 'entgeht dem Licht' : 'leuchtet – Angriffe gegen es mit Vorteil'}`); if (!ok) t.st.ff = 1; }); }
+  else if (kind === 'dark') { if (S.dk) { S.dk = 0; cLog('<b>Xaelith</b> wirkt Dunkelheit (Drow, 1× pro langer Rast, ohne Fokus).'); } else { S.focus--; cLog('<b>Xaelith</b> – Schattenkünste: Dunkelheit (1 Fokus). Du siehst darin, deine Feinde nicht.'); } C.dark = 3; cLog('<i>Für 3 Runden: deine Angriffe mit Vorteil, Angriffe gegen dich mit Nachteil.</i>'); }
+  else if (kind === 'dodge') { C.dodge = 1; cLog('<b>Xaelith</b> weicht aus (Aktion): Angriffe gegen dich mit Nachteil, GES-Rettungswürfe mit Vorteil.'); }
+  else if (typeof kind === 'object') { kind.use(S, C, api, f); }
+  if (checkEnd()) return;
+  if (S.hp === 0) { C.phase = 'down'; save(); render(); return; }
+  C.phase = 'bonus'; save(); render();
+}
+function xBonus(kind) {
+  const f = target();
+  if (kind === 'ma' && f) { cLog('Bonusaktion – Kampfkunst:'); xAttack(f, FIST); }
+  else if (kind === 'fl' && f) { S.focus--; cLog('Bonusaktion – Schlaghagel (1 Fokus):'); xAttack(f, FIST); const g = target(); if (g) xAttack(g, FIST); }
+  else if (kind === 'pd') { S.focus--; C.dodge = 1; cLog('Bonusaktion – Geduldige Verteidigung (1 Fokus): Ausweichen bis zu deinem nächsten Zug.'); }
+  else if (kind === 'pot') { S.pot--; const d = roll('2d4+2'); heal(d.t); cLog(`Bonusaktion – Heiltrank: 2W4+2 [${d.d.join(', ')}]+2 = ${d.t} TP → ${S.hp}/${S.hpMax}`); }
+  else if (kind === 'vit') { S.vit = 0; const d = roll('2d4+2'); heal(d.t); cLog(`Bonusaktion – Trank der Vitalität: Erschöpfung weg, 2W4+2 = ${d.t} TP → ${S.hp}/${S.hpMax}`); }
+  else cLog('Keine Bonusaktion.');
+  foes_tickStun();
+  endXTurn();
+}
+function foes_tickStun() { C.foes.forEach(f => { if (f.st.stun) f.st.stun--; }); }
+function heal(n) { S.hp = Math.min(S.hpMax, S.hp + n); }
+function alliesTurn() {
+  const fl = foesLeft(); if (!fl.length) return;
+  const out = [];
+  for (const a of alive(C.allies)) {
+    if (a.n === 'Maelis') {
+      const low = [{ n: 'Xaelith', cur: S.hp, max: S.hpMax, x: 1 }, ...C.allies].filter(z => z.cur <= z.max * .4).sort((p, q) => p.cur / p.max - q.cur / q.max)[0];
+      if (low && a.heals > 0) { a.heals--; const d = roll('2d4+6'); if (low.x) heal(d.t); else { const t = C.allies.find(z => z.n === low.n); t.cur = Math.min(t.max, t.cur + d.t); } out.push(`Maelis: Heilendes Wort auf ${low.n}, 2W4+6 = ${d.t} TP${low.x ? ` → Xaelith ${S.hp}/${S.hpMax}` : ''}`); if (low.x && S.hp > 0 && C.phase === 'down') C.phase = 'x'; continue; }
+    }
+    for (const w of a.at) for (let i = 0; i < w.x; i++) {
+      const t = foesLeft()[rnd(foesLeft().length) - 1]; if (!t) break;
+      if (a.open && !a.usedOpen) { a.usedOpen = 1; const d = roll(a.open.d); out.push(`${a.n}: ${a.open.n} auf ${esc(t.n)}, ${d.t} Energie: ` + dealFoe(t, d.t, 'Energie')); break; }
+      const r = atkRoll(w.b, t.st.ff || t.st.stun);
+      if (r.crit || (!r.fum && r.tot >= t.ac)) { const d = roll(w.d, r.crit ? 2 : 1); let dm = d.t; if (w.sneak) dm += roll(w.sneak).t; out.push(`${a.n}: ${w.n} → ${esc(t.n)} ${r.tot} trifft, ` + dealFoe(t, dm, w.n === 'Feuerpfeil' ? 'Feuer' : 'Stich')); }
+      else out.push(`${a.n}: ${w.n} → ${esc(t.n)} ${r.tot} verfehlt`);
+    }
+  }
+  cLog('<div class="allies"><b>Gefährten</b> (automatisch gewürfelt)<br>' + out.join('<br>') + '</div>');
+}
+function xHit(dmg, type, src, isWeapon) {
+  let d = dmg;
+  if (isWeapon && C.react && S.hp > 0 && S.autoDeflect !== false && ['Wucht', 'Stich', 'Hieb'].includes(type)) {
+    C.react = 0; const r = roll('1d10+8'); d = Math.max(0, d - r.t);
+    let h = `→ <b>Reaktion: Angriffe ablenken</b> 1W10+8 [${r.d[0]}]+8 = ${r.t}: Schaden ${dmg} → ${d}`;
+    if (d === 0 && S.focus > 0 && src && src.cur > 0 && S.autoRedirect !== false) { S.focus--; const s = rnd(20), st = s + (src.dex || 1), ok = st >= 13; const dd = roll('2d8+3'); const back = ok ? 0 : dd.t; h += ` · Zurückschleudern (1 Fokus): ${esc(src.n)} GES-RW W20 [${s}] ${sg(src.dex || 1)} = ${st} → ${ok ? 'weicht aus' : `trifft, 2W8+3 = ${dd.t}: ` + dealFoe(src, back, type)}`; }
+    cLog(h); L('wurf', `Angriffe ablenken: ${dmg} → ${d}`);
+  }
+  if (d > 0) { const t = Math.min(S.tmp, d); S.tmp -= t; d -= t; S.hp = Math.max(0, S.hp - d); cLog(`Xaelith nimmt ${d} Schaden → <b>${S.hp}/${S.hpMax} TP</b>`); }
+  if (S.hp === 0 && C.phase !== 'down') { C.phase = 'down'; cLog('<b class="no">Xaelith geht zu Boden – bewusstlos!</b>'); }
+}
+function foesTurn() {
+  const out = [];
+  for (const f of alive(C.foes)) {
+    if (f.obj) continue;
+    if (f.st.stun) { cLog(`${esc(f.n)} ist betäubt und tut nichts.`); continue; }
+    for (const at of f.at) for (let i = 0; i < (at.x || 1); i++) {
+      if (at.when && !at.when(S, C)) continue;
+      const rk = 'r' + at.n;
+      if (at.recharge && f.st[rk] === 0) { const rr = rnd(6); if (rr >= at.recharge) { f.st[rk] = 1; cLog(`${esc(f.n)}: ${at.n} lädt sich wieder auf (W6 [${rr}]).`); } else continue; }
+      if (at.recharge) f.st[rk] = 0;
+      const onX = S.hp > 0 && (at.allX || Math.random() < (f.tx ?? .5)) || !alive(C.allies).length;
+      if (at.save) {
+        const tg = onX ? 'Xaelith' : alive(C.allies)[rnd(alive(C.allies).length) - 1];
+        if (onX) { const adv = at.save === 'GES' && C.dodge; const r = atkRoll(SAVE[at.save], adv); const ok = r.tot >= at.dc; const d = roll(at.d); const dm = ok ? (at.half ? Math.floor(d.t / 2) : 0) : d.t; cLog(`${esc(f.n)}: <b>${at.n}</b> gegen Xaelith – ${at.save}-RW SG ${at.dc}: W20 ${r.txt}${adv ? ' Vorteil' : ''} ${sg(SAVE[at.save])} = ${r.tot} → ${ok ? 'geschafft' : 'misslungen'}, ${at.d} [${d.d.join(', ')}] = ${dm} ${at.t}`); if (dm) xHit(dm, at.t, f, false); if (!ok && at.fx) at.fx(S, C, 'x'); }
+        else { const r = rnd(20) + 3, ok = r >= at.dc; const d = roll(at.d); const dm = ok ? Math.floor(d.t / 2) : d.t; tg.cur = Math.max(0, tg.cur - dm); cLog(`${esc(f.n)}: ${at.n} trifft ${tg.n} (${ok ? 'halb' : 'voll'}) ${dm} → ${tg.cur}/${tg.max}${tg.cur === 0 ? ' – <b>kampfunfähig</b>' : ''}`); }
+        continue;
+      }
+      if (onX && S.hp === 0) { C.ds.f += 1; C.stable = 0; cLog(`${esc(f.n)} trifft die bewusstlose Gestalt: ein Fehlschlag beim Todesrettungswurf (${C.ds.f}/3).`); if (C.ds.f >= 3) { C.forceEnd = txt(C.def.lose); return; } continue; }
+      if (onX) {
+        const dis = C.dodge || C.dark > 0;
+        const r = atkRoll(at.b, at.adv && at.adv(S, C), dis);
+        const ac = S.ac + (C.shield || 0);
+        const hit = r.crit || (!r.fum && r.tot >= ac);
+        let h = `${esc(f.n)}: ${at.n} gegen Xaelith (RK ${ac}): W20 ${r.txt}${dis ? ' Nachteil' : ''} ${sg(at.b)} = <b>${r.tot}</b> → `;
+        if (!hit) { cLog(h + '<span class="ok">verfehlt</span>'); continue; }
+        const d = roll(at.d, r.crit ? 2 : 1); cLog(h + `<span class="no">${r.crit ? 'kritisch' : 'Treffer'}</span>, ${d.e} [${d.d.join(', ')}]${d.b ? sg(d.b) : ''} = ${d.t} ${at.t}`);
+        xHit(d.t, at.t, f, !at.magic); if (at.fx) at.fx(S, C, 'x');
+      } else {
+        const tg = alive(C.allies)[rnd(alive(C.allies).length) - 1];
+        const r = atkRoll(at.b), hit = r.crit || (!r.fum && r.tot >= tg.ac);
+        if (hit) { const d = roll(at.d, r.crit ? 2 : 1); tg.cur = Math.max(0, tg.cur - d.t); out.push(`${esc(f.n)}: ${at.n} → ${tg.n} ${r.tot} trifft, ${d.t} → ${tg.cur}/${tg.max}${tg.cur === 0 ? ' <b>kampfunfähig</b>' : ''}`); }
+        else out.push(`${esc(f.n)}: ${at.n} → ${tg.n} ${r.tot} verfehlt`);
+      }
+    }
+  }
+  if (out.length) cLog('<div class="allies"><b>Angriffe auf Gefährten</b><br>' + out.join('<br>') + '</div>');
+  if (C.def.legend) C.def.legend(S, C, api);
+}
+function checkEnd() {
+  const win = C.def.winIf ? C.def.winIf(S, C) : !foesLeft().length;
+  if (C.forceEnd) { finish(C.forceEnd); return true; }
+  if (win) { finish(txt(C.def.win)); return true; }
+  if (C.def.loseIf && C.def.loseIf(S, C)) { finish(txt(C.def.lose)); return true; }
+  return false;
+}
+function finish(to) {
+  const fin = C; L('kampf', `Kampf beendet nach ${C.round} Runden: ${to}`);
+  if (S.hp === 0) { S.hp = 1; }
+  if (fin.def.after) fin.def.after(S, fin);
+  C = null; S.combat = false; S.lastFight = fin.lines.slice(-12).join('');
+  go(to);
+}
+function deathSave() {
+  const r = rnd(20);
+  let h = `Todesrettungswurf: W20 [${r}] → `;
+  if (r === 20) { S.hp = 1; h += '<b>20! Du kommst mit 1 TP zu dir.</b>'; C.phase = 'x'; }
+  else if (r === 1) { C.ds.f += 2; h += 'natürliche 1: zwei Fehlschläge'; }
+  else if (r >= 10) { C.ds.s++; h += 'Erfolg'; } else { C.ds.f++; h += 'Fehlschlag'; }
+  h += ` (Erfolge ${C.ds.s}/3, Fehlschläge ${C.ds.f}/3)`; cLog(h); L('wurf', h.replace(/<[^>]+>/g, ''));
+  if (C.ds.s >= 3) { cLog('Du bist stabil, aber bewusstlos.'); C.ds = { s: 0, f: 0 }; C.stable = 1; }
+  if (C.ds.f >= 3) { finish(txt(C.def.lose)); return; }
+  if (C.phase === 'x') { save(); render(); return; }
+  alliesTurn(); if (checkEnd()) return;
+  if (C.first === 'x') { foesTurn(); if (checkEnd()) return; }
+  if (C.def.roundEnd) { C.def.roundEnd(S, C, api); if (checkEnd()) return; }
+  if (!alive(C.allies).length && S.hp === 0) { finish(txt(C.def.lose)); return; }
+  newRound(); save(); render();
+}
+const api = { cLog, roll, rnd, dealFoe, xHit, check, alive, atkRoll, esc, sg, SAVE, heal };
+
+/* ===== Darstellung ===== */
+const DAYS = { 15: 'Tag 15', 16: 'Tag 16', 17: 'Tag 17', 18: 'Tag 18', 19: 'Tag 19', 20: 'Tag 20' };
+function moonSvg(day) {
+  const k = Math.max(0.04, Math.min(1, ((day || 20) - 20) / 14.75)); // zunehmender Mond nach dem Neumond an Tag 20
+  const w = Math.abs(1 - 2 * k) * 30;
+  return `<svg viewBox="0 0 64 64" class="moon" aria-label="Zunehmender Mond"><circle cx="32" cy="32" r="30" fill="var(--moonbg)"/><path d="M32 2 A30 30 0 0 1 32 62 A${w.toFixed(1)} 30 0 0 ${k < .5 ? 0 : 1} 32 2Z" fill="var(--moon)"/></svg>`;
+}
+function hpBar(cur, max) { return `<span class="bar"><i style="width:${Math.round(100 * cur / max)}%"></i></span>`; }
+function render() {
+  const sc = STORY[S.scene];
+  $('#hud').innerHTML = `${moonSvg(S.day)}<div><b>${esc(S.time || '')}</b><span>TP ${S.hp}/${S.hpMax}${S.tmp ? ' (+' + S.tmp + ')' : ''} · Fokus ${S.focus}/${S.focusMax} · ${S.gold} GM</span></div>`;
+  const m = $('#main');
+  let h = `<h2>${esc(txt(sc.t))}</h2>`;
+  if (sc.img) h += `<div class="pic">${sc.img}</div>`;
+  h += para(sc.text);
+  if (sc.de && !C) h += deBox(sc);
+  if (C) h += combatHtml();
+  else if (pending) {
+    h += `<div class="roll">${pending.r.html}</div><div class="opts">`;
+    if (!pending.r.ok && pending.r.who === 'Xaelith' && S.insp && !pending.re) h += `<button class="alt" data-insp>Heroische Inspiration nutzen und neu würfeln</button>`;
+    if (!pending.r.ok && S.uhr && !pending.re) h += `<button class="alt" data-uhr>Taschenuhr der verlorenen Minute: ${pending.r.who === 'Xaelith' ? 'neu würfeln' : esc(pending.r.who) + ' neu würfeln lassen'} (1× pro langer Rast)</button>`;
+    h += `<button data-cont>Weiter</button></div>`;
+  } else if (sc.end) {
+    h += `<div class="opts"><button data-tab="export">Spielprotokoll exportieren</button><button class="alt" data-restart>Von vorn beginnen</button></div>`;
+  } else {
+    const os = visibleOpts(sc);
+    h += `<div class="opts">` + os.map((o, i) => `<button data-o="${i}"><span class="n">${i + 1}</span><span>${md(esc(txt(o.l)))}${o.roll ? `<small>${esc(o.roll.who || 'Xaelith')}: ${esc(o.roll.k || (o.roll.save ? o.roll.save + '-Rettungswurf' : o.roll.abil + '-Probe'))}${o.roll.dc && sc.showDc !== false ? ' · SG ' + txt(o.roll.dc) : ''}${(typeof o.roll.adv === 'function' ? o.roll.adv(S) : o.roll.adv) ? ' · Vorteil' : ''}</small>` : ''}</span></button>`).join('') + `</div>`;
+    if (sc.state) h += `<details class="state"><summary>STATE (Spielstand dieser Szene)</summary><pre>${esc(stateBlock())}</pre></details>`;
+  }
+  m.innerHTML = h;
+}
+function deBox(sc) {
+  const done = S.de.find(d => d.sc === S.scene);
+  return `<div class="de"><label for="deIn"><b>Deutsch-Übung (freiwillig, ändert nichts an der Geschichte):</b> ${esc(txt(sc.de))}</label>
+  <textarea id="deIn" rows="3" placeholder="Schreib hier auf Deutsch …">${done ? esc(done.text) : ''}</textarea><button class="alt" data-de>${done ? 'Aktualisieren' : 'Speichern'}</button>${done ? '<small>Gespeichert. Wird später korrigiert.</small>' : ''}</div>`;
+}
+function combatHtml() {
+  let h = `<div class="combat"><div class="foes">` + C.foes.map(f => `<label class="foe ${f.cur ? '' : 'dead'}"><input type="radio" name="tgt" value="${f.id}" ${f.id === C.tgt ? 'checked' : ''} ${f.cur ? '' : 'disabled'}><span><b>${esc(f.n)}</b> ${f.cur ? '' : '(besiegt)'} ${f.st.stun ? '· betäubt' : ''}${f.st.ff ? ' · Feenfeuer' : ''}<br>${hpBar(f.cur, f.max)} <small>${f.cur ? (f.cur > f.max / 2 ? 'kaum verletzt' : f.cur > f.max / 4 ? 'angeschlagen' : 'schwer verletzt') : ''}</small></span></label>`).join('') + `</div>`;
+  h += `<div class="party">` + [`<span>Xaelith ${S.hp}/${S.hpMax}</span>`, ...C.allies.map(a => `<span class="${a.cur ? '' : 'dead'}">${a.n} ${a.cur}/${a.max}</span>`)].join('') + `</div>`;
+  if (C.def.status) h += `<div class="cstat">${C.def.status(S, C)}</div>`;
+  h += `<div class="clog">${C.lines.slice(-40).join('<br>')}</div><div class="opts">`;
+  const sp = (C.def.actions || []).filter(a => !a.if || a.if(S, C));
+  if (C.phase === 'um') {
+    h += `<p class="hint">Erinnerung: Unheimlicher Stoffwechsel (1× pro langer Rast, beim Initiativewurf) gibt alle Fokuspunkte zurück und heilt 1W8+5. ${S.um ? 'Bereit.' : 'Schon verbraucht.'}</p>`;
+    if (S.um) h += `<button data-c="um">Unheimlichen Stoffwechsel nutzen</button>`;
+    h += `<button class="alt" data-c="go">Kampf beginnen</button>`;
+  } else if (C.phase === 'x') {
+    h += `<p class="hint">Dein Zug. Ziel oben antippen, dann Aktion wählen. Fokus ${S.focus}. Reaktion „Angriffe ablenken“ läuft automatisch.</p>
+    <label class="tog"><input type="checkbox" id="stunT" ${C.wantStun ? 'checked' : ''}> Betäubender Schlag beim ersten Treffer (1 Fokus)</label>
+    <button data-a="attack">Angriff: 2× Kurzschwert (+7, 1W8+4)</button>`;
+    if (S.wand > 0) h += `<button data-a="wand">Zauberstab des Wasserstrahls (${S.wand})</button>`;
+    if (S.tears > 0) h += `<button data-a="tear">Träne der Quelle werfen (${S.tears})</button>`;
+    if (S.ff) h += `<button data-a="ff">Feenfeuer</button>`;
+    if (S.dk || S.focus > 0) h += `<button data-a="dark">Dunkelheit${S.dk ? ' (Drow, frei)' : ' (1 Fokus)'}</button>`;
+    sp.forEach((a, i) => h += `<button class="sp" data-sp="${i}">${esc(txt(a.l))}</button>`);
+    h += `<button class="alt" data-a="dodge">Ausweichen</button>`;
+  } else if (C.phase === 'bonus') {
+    h += `<p class="hint">Bonusaktion wählen.</p><button data-b="ma">Kampfkunst: waffenloser Schlag (+6, 1W8+3)</button>`;
+    if (S.focus > 0) h += `<button data-b="fl">Schlaghagel: 2 Schläge (1 Fokus)</button><button data-b="pd">Geduldige Verteidigung (1 Fokus)</button>`;
+    if (S.pot > 0) h += `<button data-b="pot">Heiltrank trinken (${S.pot})</button>`;
+    if (S.vit > 0) h += `<button data-b="vit">Trank der Vitalität</button>`;
+    h += `<button class="alt" data-b="none">Keine Bonusaktion</button>`;
+  } else if (C.phase === 'down') {
+    h += `<p class="hint">Du bist bewusstlos. ${C.stable ? 'Stabil. ' : ''}Maelis versucht, dich zu erreichen.</p><button data-c="${C.stable ? 'wait' : 'ds'}">${C.stable ? 'Warten' : 'Todesrettungswurf'}</button>`;
+  }
+  return h + `</div></div>`;
+}
+function stateBlock() {
+  const fl = Object.keys(S.f).filter(k => !k.startsWith('_'));
+  const st = STORY[S.scene].state ? txt(STORY[S.scene].state) : '';
+  return `LOCATION/TIME: ${S.time}\nHP: ${S.hp}/${S.hpMax} · Fokus ${S.focus}/${S.focusMax} · TW ${S.hd}/5 · Stoffwechsel ${S.um ? 'bereit' : 'verbraucht'} · Feenfeuer ${S.ff ? 'bereit' : 'weg'} · Dunkelheit ${S.dk ? 'bereit' : 'weg'} · Insp. ${S.insp ? 'ja' : 'nein'}\nINVENTAR: Zauberstab ${S.wand}/3, Tränen ${S.tears}, Heiltränke ${S.pot}, Vitalität ${S.vit}, Feuerresistenz ${S.fr}, Mondwasser ${S.moon}, ${S.gold} GM, Taschenuhr der verlorenen Minute (${S.uhr ? 'bereit' : 'verbraucht'})\nEP: ${S.xp}\n${st}\nFLAGS: ${fl.join(', ')}`;
+}
+
+/* ===== Seiten: Bogen, Würfel, Protokoll ===== */
+function sheet() {
+  const sk = Object.entries(SKILL).map(([k, [a, m]]) => `<button class="mini" data-chk="${esc(k)}">${k} ${sg(m)}</button>`).join('');
+  const sv = Object.entries(SAVE).map(([k, m]) => `<button class="mini" data-sv="${k}">${k} ${sg(m)}</button>`).join('');
+  const res = [['hp', 'TP', S.hpMax], ['focus', 'Fokus', 5], ['hd', 'Trefferwürfel (W8)', 5], ['wand', 'Zauberstab-Ladungen', 3], ['tears', 'Tränen der Quelle', 3], ['pot', 'Heiltränke', 9], ['vit', 'Trank der Vitalität', 1], ['fr', 'Trank der Feuerresistenz', 1], ['moon', 'Mondwasser', 2], ['gold', 'Gold (GM)', 99999], ['tmp', 'Temp. TP', 99]];
+  const flags = [['um', 'Unheimlicher Stoffwechsel'], ['ff', 'Feenfeuer (Drow)'], ['dk', 'Dunkelheit (Drow)'], ['insp', 'Heroische Inspiration'], ['uhr', 'Taschenuhr: Ladung bereit']];
+  return `<h2>Xaelith Vel'Korran</h2><p class="sub">Drow-Mönch 5 (Weg des Schattens) · RK 15 · Init +3 · 12 m · Übungsbonus +3 · Fokus-SG 13 · Kampfkunst W8 · EP ${S.xp} (Stufe 6 bei 14 000)</p>
+  <div class="grid">${res.map(([k, l, mx]) => `<div class="res"><span>${l}</span><button class="mini" data-dec="${k}">−</button><b>${S[k]}</b><button class="mini" data-inc="${k}" data-max="${mx}">+</button></div>`).join('')}</div>
+  <div class="grid">${flags.map(([k, l]) => `<label class="tog"><input type="checkbox" data-fl="${k}" ${S[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+  <div class="opts row"><button data-rest="short">Kurze Rast (Trefferwürfel ausgeben)</button><button class="alt" data-rest="long">Lange Rast</button></div>
+  <h3>Probe würfeln</h3><div class="chips">${sk}</div><h3>Rettungswurf</h3><div class="chips">${sv}</div><div id="sheetRoll" class="roll" hidden></div>
+  <h3>Angriffe</h3><ul><li>Mondberührtes Kurzschwert +1: +7, 1W8+4 Stich, magisch</li><li>Waffenloser Schlag: +6, 1W8+3 Wucht (Bonusaktion)</li><li>Speer (versilbert) / Dolche: +6, 1W8+3</li><li>Angriffe ablenken: Reaktion, −1W10+8; bei 0: 1 Fokus, zurückschleudern (GES-RW SG 13, 2W8+3)</li><li>Betäubender Schlag: 1 Fokus, KON-RW SG 13</li></ul>
+  <h3>Ausrüstung und Beweise</h3><ul><li><b>Taschenuhr der verlorenen Minute</b>: 1× pro langer Rast als Reaktion einen fehlgeschlagenen W20-Wurf (deinen oder den eines Verbündeten in 9 m) neu würfeln lassen. Bei Proben erscheint ein Knopf; im Kampf von Hand über „Würfel“.</li><li>Rote Brieftasche: Schuldschein über 4 150 GM an „Y. O.“ (Uhrsiegel), Zettel von „V.“</li><li>Ashills Brief an Breville und Talkarte (Beweise für den Prozess)</li><li>Silberner Halbmond (Freund des Tempels), Pipwicks Amulett, Flöte, Entdeckerausrüstung, Heilerausrüstung</li><li>Gruppe: Herzstein und Silberkelch (trägt Corvin)</li></ul>
+  <h3>Notizen</h3><textarea id="notes" rows="5">${esc(S.notes)}</textarea>`;
+}
+function dice() {
+  return `<h2>Würfel</h2><p class="sub">Echte Zufallszahlen (crypto). Jeder Wurf landet im Protokoll.</p>
+  <div class="chips">${['1d4', '1d6', '1d8', '1d10', '1d12', '1d20', '2d6', '1d100'].map(d => `<button class="mini" data-dice="${d}">${d.replace('d', 'W')}</button>`).join('')}</div>
+  <form id="dform"><input id="dexp" value="1d20+3" aria-label="Würfelausdruck, z. B. 2d6+3"><button>Würfeln</button></form><div id="dout" class="roll" hidden></div>`;
+}
+function exportMd() {
+  const lines = [`# Spielbuch „Der Prozess in Yartar“ – Protokoll`, `Exportiert: ${stamp()} · Szene: ${STORY[S.scene].t} · ${S.time}`, '', '## STATE', '```', stateBlock(), '```', '', '## Verlauf'];
+  S.log.forEach(e => lines.push(`- [${e.at}] ${e.t === 'szene' ? '**' + e.x + '**' + (e.time ? ' (' + e.time + ')' : '') : e.t === 'wahl' ? 'Wahl: ' + e.x : e.t === 'wurf' ? 'Wurf: ' + e.x : e.x}`));
+  lines.push('', '## Deutsch-Übungen (bitte korrigieren)'); S.de.forEach(d => lines.push(`- (${d.at}, ${STORY[d.sc]?.t}) Aufgabe: ${d.q}\n  > ${d.text.replace(/\n/g, ' ')}`));
+  if (S.notes) lines.push('', '## Notizen', S.notes);
+  return lines.join('\n');
+}
+function logPage() {
+  return `<h2>Protokoll und Export</h2><p class="sub">Für die nächste Sitzung mit Claude: „Markdown kopieren“, in den Chat einfügen. Der Spielstand-Code überträgt den Stand auf ein anderes Gerät.</p>
+  <div class="opts row"><button data-x="md">Markdown kopieren</button>${window.top === window.self ? '<button data-x="dl">Als Datei speichern</button>' : ''}<button class="alt" data-x="code">Spielstand-Code kopieren</button><button class="alt" data-x="imp">Spielstand-Code laden</button></div>
+  <textarea id="xout" rows="8" readonly>${esc(exportMd())}</textarea><div id="xmsg" class="sub"></div>
+  <h3>Verlauf</h3><ol class="log">${S.log.slice().reverse().slice(0, 300).map(e => `<li class="${e.t}"><small>${esc(e.at)}</small> ${esc(e.x)}</li>`).join('')}</ol>
+  <div class="opts row"><button class="alt danger" data-restart>Neues Spiel (löscht Spielstand)</button></div>`;
+}
+function alertBox(msg, html) { $('#modal').innerHTML = `<div class="box">${html || esc(msg)}<div class="opts row"><button data-close>OK</button></div></div>`; $('#modal').hidden = false; }
+function tab(t) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['main', 'sheet', 'dice', 'export'].forEach(id => $('#' + id).hidden = id !== t);
+  if (t === 'sheet') $('#sheet').innerHTML = sheet();
+  if (t === 'dice') $('#dice').innerHTML = dice();
+  if (t === 'export') $('#export').innerHTML = logPage();
+  if (t === 'main') render();
+}
+async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { const t = $('#xout'); if (t) { t.value = text; t.select(); try { document.execCommand('copy'); return true; } catch (e2) { } } return false; } }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button,[data-close]'); if (!b) return;
+  const d = b.dataset;
+  if (d.close !== undefined) { $('#modal').hidden = true; return; }
+  if (d.tab) { tab(d.tab); return; }
+  if (d.o !== undefined) { choose(+d.o); return; }
+  if (d.cont !== undefined) { afterRoll(false); return; }
+  if (d.insp !== undefined) { afterRoll(true); return; }
+  if (d.uhr !== undefined) { afterRoll('uhr'); return; }
+  if (d.de !== undefined) { const v = $('#deIn').value.trim(); if (!v) return; const sc = STORY[S.scene]; const ex = S.de.find(x => x.sc === S.scene); if (ex) { ex.text = v; ex.at = stamp(); } else S.de.push({ sc: S.scene, q: txt(sc.de), text: v, at: stamp() }); L('deutsch', v); save(); render(); return; }
+  if (d.restart !== undefined) { $('#modal').innerHTML = `<div class="box"><p>Wirklich neu beginnen? Der aktuelle Spielstand wird gelöscht. Exportiere ihn vorher, wenn du ihn behalten willst.</p><div class="opts row"><button data-really>Ja, neu beginnen</button><button class="alt" data-close>Abbrechen</button></div></div>`; $('#modal').hidden = false; return; }
+  if (d.really !== undefined) { S = NEW(); C = null; pending = null; $('#modal').hidden = true; tab('main'); go('prolog'); return; }
+  if (d.c === 'um') { S.um = 0; const r = roll('1d8+5'); S.focus = S.focusMax; heal(r.t); cLog(`Unheimlicher Stoffwechsel: Fokus ${S.focus}/${S.focusMax}, 1W8+5 [${r.d[0]}]+5 = ${r.t} TP → ${S.hp}/${S.hpMax}`); C.phase = 'go'; newRound(); save(); render(); return; }
+  if (d.c === 'go') { newRound(); save(); render(); return; }
+  if (d.c === 'ds') { deathSave(); return; }
+  if (d.c === 'wait') { alliesTurn(); if (S.hp > 0) C.phase = 'x'; if (!checkEnd()) { if (C.first === 'x' && S.hp === 0) foesTurn(); if (!checkEnd()) { if (S.hp === 0) { newRound(); } save(); render(); } } return; }
+  if (d.a) { C.wantStun = $('#stunT')?.checked; xAction(d.a); return; }
+  if (d.sp !== undefined) { C.wantStun = $('#stunT')?.checked; const a = (C.def.actions || []).filter(a => !a.if || a.if(S, C))[+d.sp]; if (a.free) { a.use(S, C, api, target()); if (!checkEnd()) { save(); render(); } return; }
+  if (a.bonusAfter === false) { a.use(S, C, api, target()); if (!checkEnd()) { C.phase = 'bonus'; save(); render(); } return; } xAction(a); return; }
+  if (d.b) { xBonus(d.b); return; }
+  if (d.dec) { S[d.dec] = Math.max(0, S[d.dec] - 1); save(); tab('sheet'); return; }
+  if (d.inc) { S[d.inc] = Math.min(+d.max, S[d.inc] + 1); save(); tab('sheet'); return; }
+  if (d.rest === 'short') { if (S.hd < 1) { alertBox('Keine Trefferwürfel mehr.'); return; } S.hd--; const r = roll('1d8+3'); heal(r.t); L('wurf', `Kurze Rast: Trefferwürfel 1W8+3 [${r.d[0]}]+3 = ${r.t} TP`); save(); tab('sheet'); alertBox('', `Trefferwürfel 1W8+3: [${r.d[0]}] + 3 = <b>${r.t}</b> TP → ${S.hp}/${S.hpMax}. Noch ${S.hd} Trefferwürfel.`); return; }
+  if (d.rest === 'long') { Object.assign(S, { hp: S.hpMax, focus: S.focusMax, hd: 5, um: 1, ff: 1, dk: 1 }); L('info', 'Lange Rast (manuell)'); save(); tab('sheet'); return; }
+  if (d.chk || d.sv) { const r = check(d.chk ? { k: d.chk, dc: 0 } : { save: d.sv, dc: 0 }); const o = $('#sheetRoll'); o.hidden = false; o.innerHTML = r.html.replace(/ · SG 0/, '').replace(/→ <span.*$/, ''); save(); return; }
+  if (d.dice) { $('#dexp').value = d.dice; $('#dform').requestSubmit(); return; }
+  if (d.x === 'md') { const ok = await copy(exportMd()); $('#xmsg').textContent = ok ? 'Kopiert. In den Claude-Chat einfügen.' : 'Kopieren nicht möglich: Text oben markieren und kopieren.'; return; }
+  if (d.x === 'dl') { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportMd()], { type: 'text/markdown' })); a.download = 'yartar-protokoll.md'; a.click(); $('#xmsg').textContent = 'Datei gespeichert (falls der Browser es erlaubt).'; } catch (e) { $('#xmsg').textContent = 'Speichern nicht möglich, bitte „Markdown kopieren“ nutzen.'; } return; }
+  if (d.x === 'code') { const code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('#xout').value = code; const ok = await copy(code); $('#xmsg').textContent = ok ? 'Spielstand-Code kopiert.' : 'Code steht im Feld oben, bitte von Hand kopieren.'; return; }
+  if (d.x === 'imp') { $('#modal').innerHTML = `<div class="box"><p>Spielstand-Code einfügen:</p><textarea id="impT" rows="5"></textarea><div class="opts row"><button data-doimp>Laden</button><button class="alt" data-close>Abbrechen</button></div></div>`; $('#modal').hidden = false; return; }
+  if (d.doimp !== undefined) { try { S = Object.assign(NEW(), JSON.parse(decodeURIComponent(escape(atob($('#impT').value.trim()))))); C = null; pending = null; save(); $('#modal').hidden = true; tab('main'); } catch (err) { alertBox('Der Code ist ungültig.'); } return; }
+});
+document.addEventListener('change', e => {
+  if (e.target.name === 'tgt') { C.tgt = +e.target.value; return; }
+  if (e.target.dataset.fl) { S[e.target.dataset.fl] = e.target.checked ? 1 : 0; save(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'notes') { S.notes = e.target.value; save(); } });
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'dform') return; e.preventDefault();
+  const ex = $('#dexp').value; const p = parse(ex); if (!p.n) { $('#dout').hidden = false; $('#dout').textContent = 'Format z. B. 2d6+3 oder 1W20+5'; return; }
+  const r = roll(ex); $('#dout').hidden = false; $('#dout').innerHTML = `${r.e}: [${r.d.join(', ')}]${r.b ? ' ' + sg(r.b) : ''} = <b>${r.t}</b>`; L('wurf', `Freier Wurf ${r.e}: [${r.d.join(', ')}]${r.b ? sg(r.b) : ''} = ${r.t}`); save();
+});
+
+/* Start */
+load();
+if (S.combat) { const sc = STORY[S.scene]; if (sc && sc.combat) startCombat(sc.combat, S.cs); else S.combat = false; }
+if (!STORY[S.scene]) S.scene = 'prolog';
+if (!S.log.length) go('prolog'); else render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window.self) { navigator.serviceWorker.register('sw.js').catch(() => { }); }
+}
+
+</script>
+</body>
+</html>
